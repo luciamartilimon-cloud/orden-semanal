@@ -1011,6 +1011,7 @@
       const user = accounts[currentUserId] || { name: 'Arantxa', emoji: '🌻' };
       document.getElementById('user-header-emoji').innerText = user.emoji;
       document.getElementById('user-header-title').innerText = `Semana de ${user.name}`;
+      document.title = `Semana de ${user.name} ${user.emoji}`;
 
       const sunday = addDays(currentMonday, 6);
       const startDay = currentMonday.getDate();
