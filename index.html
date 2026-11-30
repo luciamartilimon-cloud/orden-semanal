@@ -647,8 +647,8 @@
 
     function initSupabase() {
       // 1. Obtener credenciales desde supabase-config.js o localStorage
-      let url = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url) ? SUPABASE_CONFIG.url : '';
-      let key = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.anonKey) ? SUPABASE_CONFIG.anonKey : '';
+      let url = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url && SUPABASE_CONFIG.url !== 'TU_SUPABASE_URL') ? SUPABASE_CONFIG.url : 'https://qheurxahxbzcrpexqrqt.supabase.co';
+      let key = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.anonKey && SUPABASE_CONFIG.anonKey !== 'TU_SUPABASE_ANON_KEY') ? SUPABASE_CONFIG.anonKey : 'sb_publishable_BqGzJWIVBNXcri3hdxtZgg_kDreyqqq';
 
       const localUrl = localStorage.getItem('app_supabase_url');
       const localKey = localStorage.getItem('app_supabase_key');
