@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Semana de Enfoque 🐜</title>
   
-  <!-- Icono para pantalla de inicio iOS y Navegador (Hormiga 🐜) -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23FFFDF9%22 stroke=%22%23EBE4DA%22 stroke-width=%224%22/><text y=%22.75em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2265%22>🐜</text></svg>">
-  <link rel="apple-touch-icon-precomposed" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23FFFDF9%22 stroke=%22%23EBE4DA%22 stroke-width=%224%22/><text y=%22.75em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2265%22>🐜</text></svg>">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐜</text></svg>">
+  <!-- Iconos nativos PNG de alta resolución para iOS (Pantalla de inicio) y PWA -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Enfoque 🐜">
@@ -242,7 +245,7 @@
   <!-- PANTALLA COMPLETA DE AUTENTICACIÓN REAL    -->
   <!-- (Aparece si no hay usuario autenticado)    -->
   <!-- ========================================== -->
-  <div id="auth-screen-overlay" class="fixed inset-0 bg-[#FAF7F2] z-50 flex flex-col items-center justify-center p-4 overflow-y-auto">
+  <div id="auth-screen-overlay" class="fixed inset-0 bg-[#FAF7F2] z-50 hidden flex-col items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 card-border space-y-4 shadow-xl my-auto">
       <div class="text-center space-y-1">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-3xl shadow-xs">
@@ -662,7 +665,14 @@
 
       document.getElementById('supabase-config-prompt').classList.add('hidden');
       try {
-        supabaseClient = supabase.createClient(url, key);
+        supabaseClient = supabase.createClient(url, key, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: window.localStorage
+          }
+        });
         return true;
       } catch (err) {
         console.error('Error al iniciar Supabase:', err);
@@ -700,9 +710,21 @@
     }
 
     // ==========================================
-    // REVISIÓN DE SESIÓN REAL
+    // REVISIÓN DE SESIÓN Y PERSISTENCIA PERMANENTE
     // ==========================================
     async function checkSession() {
+      // 1. Cargar caché local inmediato si existe para experiencia nativa sin parpadeo
+      try {
+        const cachedUser = localStorage.getItem('enfoque_cached_user');
+        const cachedStore = localStorage.getItem('enfoque_cached_store');
+        if (cachedUser && cachedStore) {
+          currentUser = JSON.parse(cachedUser);
+          store = JSON.parse(cachedStore);
+          hideAuthScreen();
+          renderAll();
+        }
+      } catch (e) {}
+
       if (!supabaseClient) {
         if (!initSupabase()) {
           showAuthScreen();
@@ -710,13 +732,26 @@
         }
       }
 
-      const { data: { session }, error } = await supabaseClient.auth.getSession();
-      if (error || !session || !session.user) {
-        showAuthScreen();
-        return;
-      }
+      // Escuchar cambios de autenticación (Login, Logout, Renovación de Token)
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (session && session.user) {
+          await loadUserData(session.user);
+        } else if (event === 'SIGNED_OUT') {
+          currentUser = null;
+          store = getCleanInitialStore();
+          localStorage.removeItem('enfoque_cached_user');
+          localStorage.removeItem('enfoque_cached_store');
+          showAuthScreen();
+        }
+      });
 
-      await loadUserData(session.user);
+      // Obtener sesión activa de localStorage
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      if (session && session.user) {
+        await loadUserData(session.user);
+      } else if (!currentUser) {
+        showAuthScreen();
+      }
     }
 
     async function loadUserData(authObj) {
@@ -751,6 +786,8 @@
         });
       }
 
+      localStorage.setItem('enfoque_cached_user', JSON.stringify(currentUser));
+      localStorage.setItem('enfoque_cached_store', JSON.stringify(store));
       hideAuthScreen();
       renderAll();
       showToast(`¡Hola, ${currentUser.name}!`, currentUser.emoji);
@@ -858,6 +895,10 @@
       renderAll();
       if (!currentUser || !supabaseClient) return;
 
+      if (currentUser) {
+        localStorage.setItem('enfoque_cached_user', JSON.stringify(currentUser));
+        localStorage.setItem('enfoque_cached_store', JSON.stringify(store));
+      }
       if (saveTimeout) clearTimeout(saveTimeout);
       saveTimeout = setTimeout(async () => {
         try {
