@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Semana de Arantxa 🌻</title>
+  
+  <!-- Icono para pantalla de inicio iOS y Navegador (Hormiga 🐜) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23FFFDF9%22 stroke=%22%23EBE4DA%22 stroke-width=%224%22/><text y=%22.75em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2265%22>🐜</text></svg>">
+  <link rel="apple-touch-icon-precomposed" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23FFFDF9%22 stroke=%22%23EBE4DA%22 stroke-width=%224%22/><text y=%22.75em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2265%22>🐜</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐜</text></svg>">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Arantxa 🐜">
+  <meta name="application-name" content="Semana de Arantxa">
+  <meta name="theme-color" content="#FAF7F2">
+
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap');
+
+    :root {
+      --bg-cream: #FAF7F2;
+      --card-bg: #FFFFFF;
+      --ink: #1F1D1B;
+      --ink-muted: #827B75;
+      --border-warm: #EBE4DA;
+      --accent-amber: #C68726;
+    }
+
+    * {
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+
+    .card-border {
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 2px 8px rgba(70, 50, 30, 0.04);
+    }
+
+    /* Checkbox táctil */
+    .mobile-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 2px solid #D8CFC4;
+      border-radius: 7px;
+      outline: none;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      background-color: white;
+      flex-shrink: 0;
+    }
+    .mobile-checkbox:checked {
+      background-color: #2A9D8F;
+      border-color: #2A9D8F;
+    }
+    .mobile-checkbox:checked::before {
+      content: "";
+      width: 0.65rem;
+      height: 0.65rem;
+      clip-path: polygon(14% 44%, 0 60%, 40% 100%, 100% 18%, 84% 4%, 38% 70%);
+      background-color: white;
+    }
+
+    /* Botones de días de hábitos */
+    .habit-day-btn {
+      flex: 1;
+      height: 2.2rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s ease;
+      user-select: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast animado */
+    #toast-notification {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast-notification.toast-hidden {
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 max-w-lg mx-auto min-h-screen flex flex-col justify-between">
+
+  <!-- ========================================== -->
+  <!-- 1. CABECERA LIMPIA + PERFIL DE USUARIO     -->
+  <!-- ========================================== -->
+  <header class="bg-white rounded-2xl p-3.5 card-border mb-2.5">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button onclick="openUserModal()" class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shadow-2xs hover:scale-105 active:scale-95 transition-transform" title="Mi perfil y cuentas">
+          <span id="user-header-emoji">🌻</span>
+        </button>
+        <div>
+          <div class="flex items-center gap-1.5 cursor-pointer" onclick="openUserModal()">
+            <h1 class="text-base font-extrabold text-[#1F1D1B] tracking-tight leading-none" id="user-header-title">Semana de Arantxa</h1>
+            <span class="text-[10px] text-stone-400 font-bold">▾</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="header-progress-text" class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.2 rounded-full">0/0 hechas</span>
+            <div class="w-16 bg-stone-100 h-1.5 rounded-full overflow-hidden border border-stone-200">
+              <div id="header-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Botón Cajón en la Nube (Metas a largo plazo) -->
+        <button onclick="openCloudModal()" class="h-9 px-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 active:scale-95 flex items-center gap-1 text-xs font-bold transition-all shadow-2xs" title="Cajón de metas en la nube">
+          <span>☁️</span>
+          <span id="cloud-badge-count" class="text-[10px] bg-sky-200/80 text-sky-900 px-1.5 py-0.2 rounded-full font-black">0</span>
+        </button>
+
+        <!-- Icono de Ajustes -->
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-stone-50 border border-[#EBE4DA] text-stone-600 hover:text-stone-900 active:scale-95 flex items-center justify-center text-base transition-colors" title="Ajustes de áreas y hábitos">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- 2. NAVEGADOR DE SEMANAS (FECHAS REALES)    -->
+  <!-- ========================================== -->
+  <div id="week-nav-bar" class="bg-white rounded-2xl p-2.5 card-border mb-3 flex items-center justify-between gap-2">
+    <button onclick="navigateWeek(-1)" class="w-9 h-9 rounded-xl bg-stone-50 border border-stone-200/80 text-stone-700 font-extrabold flex items-center justify-center hover:bg-stone-100 active:scale-95 transition-colors" title="Semana anterior">
+      ◀
+    </button>
+
+    <div class="flex flex-col items-center flex-1 cursor-pointer" onclick="goToCurrentWeek()" title="Volver a la semana actual">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs font-black text-stone-800" id="week-display-label">Semana</span>
+        <span id="current-week-badge" class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 uppercase hidden">Esta semana</span>
+      </div>
+      <span class="text-[11px] text-stone-500 font-semibold" id="week-dates-sublabel">23 Nov — 29 Nov 2026</span>
+    </div>
+
+    <button onclick="navigateWeek(1)" class="w-9 h-9 rounded-xl bg-stone-50 border border-stone-200/80 text-stone-700 font-extrabold flex items-center justify-center hover:bg-stone-100 active:scale-95 transition-colors" title="Semana siguiente">
+      ▶
+    </button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. HÁBITOS DIARIOS COMPACTOS               -->
+  <!-- ========================================== -->
+  <section id="habits-section" class="bg-white rounded-2xl p-3 card-border mb-3 space-y-2">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Hábitos diarios</h2>
+      <button onclick="openAddHabitModal()" class="text-xs font-bold text-amber-700 hover:underline">+ Añadir hábito</button>
+    </div>
+
+    <!-- Lista de Hábitos de la semana -->
+    <div id="habits-list" class="space-y-1.5"></div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 4. SELECTOR DE VISTAS (TRES PESTAÑAS)      -->
+  <!-- ========================================== -->
+  <div class="grid grid-cols-3 gap-1.5 bg-[#EFE9DF] p-1 rounded-xl mb-3 text-xs font-bold">
+    <button id="tab-btn-areas" onclick="switchView('areas')" class="py-2 rounded-lg bg-white text-stone-900 shadow-xs flex items-center justify-center gap-1 transition-all">
+      <span>🗺️</span>
+      <span>Áreas</span>
+    </button>
+    <button id="tab-btn-week" onclick="switchView('week')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
+      <span>📅</span>
+      <span>Semana</span>
+    </button>
+    <button id="tab-btn-recap" onclick="switchView('recap')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
+      <span>🏆</span>
+      <span>Logros</span>
+    </button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 5. VISTA A: MAPA POR ÁREAS                 -->
+  <!-- ========================================== -->
+  <main id="view-areas" class="space-y-2.5 flex-1">
+    <div id="areas-cards-container" class="space-y-2.5"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 6. VISTA B: VISIÓN SEMANAL (DÍA A DÍA)     -->
+  <!-- ========================================== -->
+  <main id="view-week" class="space-y-2.5 flex-1 hidden">
+    <div id="week-days-container" class="space-y-2"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 7. VISTA C: HISTORIAL DE LOGROS & RECAP    -->
+  <!-- ========================================== -->
+  <main id="view-recap" class="space-y-3 flex-1 hidden">
+    <div id="recap-container" class="space-y-3"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 8. PIE / EXPORTAR A CALENDARIO             -->
+  <!-- ========================================== -->
+  <footer class="mt-5 pt-3 border-t border-[#EBE4DA] flex items-center justify-between gap-2 text-xs">
+    <button onclick="exportToCalendarICS()" class="flex-1 py-2.5 px-3 bg-amber-500 hover:bg-amber-600 active:scale-98 text-white font-extrabold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2">
+      <span>📅</span>
+      <span>Exportar a Calendario (.ics)</span>
+    </button>
+
+    <button onclick="exportBackupJSON()" class="py-2.5 px-3 bg-white border border-[#EBE4DA] text-stone-700 font-bold rounded-xl hover:bg-stone-50 active:scale-95 transition-all" title="Guardar copia JSON">
+      💾
+    </button>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- PANTALLA COMPLETA DE AUTENTICACIÓN / LOGIN  -->
+  <!-- (Se muestra si se cierra sesión)           -->
+  <!-- ========================================== -->
+  <div id="auth-screen-overlay" class="fixed inset-0 bg-[#FAF7F2] z-50 hidden flex-col items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 card-border space-y-4 shadow-xl my-auto">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-3xl shadow-xs">
+          🐜
+        </div>
+        <h2 class="text-lg font-black text-stone-900 tracking-tight">Semana de Enfoque</h2>
+        <p class="text-xs text-stone-500 font-medium">Claridad semanal, áreas vitales y logros</p>
+      </div>
+
+      <!-- Selector de pestañas: Entrar / Registrarse -->
+      <div class="grid grid-cols-2 gap-1 bg-stone-100 p-1 rounded-xl text-xs font-bold">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-stone-900 shadow-xs transition-all">
+          Iniciar Sesión
+        </button>
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition-all">
+          Crear Cuenta
+        </button>
+      </div>
+
+      <!-- FORMULARIO 1: INICIAR SESIÓN -->
+      <div id="auth-form-login" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">Selecciona tu perfil</label>
+          <div id="auth-quick-accounts" class="space-y-1.5"></div>
+        </div>
+
+        <div id="auth-pin-input-group" class="hidden space-y-1">
+          <label class="block text-xs font-bold text-stone-600">PIN de acceso (4 dígitos)</label>
+          <input type="password" id="auth-login-pin" maxlength="6" placeholder="Introduce tu PIN" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 text-center tracking-widest text-lg font-mono focus:outline-none focus:border-amber-500">
+        </div>
+
+        <button onclick="handleLoginSubmit()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-98 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs">
+          <span>Acceder a mi semana</span>
+          <span>↗</span>
+        </button>
+      </div>
+
+      <!-- FORMULARIO 2: CREAR CUENTA / REGISTRO -->
+      <div id="auth-form-register" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Nombre o Apodo *</label>
+          <input type="text" id="reg-name" placeholder="Ej: Arantxa, Lucía, Carlos" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Elige tu Emoticono</label>
+          <div class="grid grid-cols-6 gap-1.5 text-xl p-1 bg-stone-50 rounded-xl border border-stone-200/80" id="reg-emoji-grid">
+            <!-- Rellenado por script con emojis seleccionables -->
+          </div>
+          <input type="hidden" id="reg-selected-emoji" value="🌻">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">PIN (Opcional)</label>
+            <input type="password" id="reg-pin" maxlength="6" placeholder="4 dígitos" class="w-full p-2 rounded-xl border border-stone-200 text-stone-800 text-center text-xs tracking-wider font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1">Email (Opcional)</label>
+            <input type="email" id="reg-email" placeholder="hola@..." class="w-full p-2 rounded-xl border border-stone-200 text-stone-800 text-xs">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">¿Cómo quieres empezar?</label>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-amber-200 bg-amber-50/60 cursor-pointer">
+              <input type="radio" name="reg-template" value="arantxa" checked class="text-amber-600 focus:ring-0">
+              <div>
+                <span class="font-bold text-stone-800 block">Plantilla de Arantxa 🌻</span>
+                <span class="text-[10px] text-stone-500">Incluye las 22 tareas originales, 6 áreas y hábitos</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
+              <input type="radio" name="reg-template" value="clean" class="text-amber-600 focus:ring-0">
+              <div>
+                <span class="font-bold text-stone-800 block">Lienzo Limpio 🌱</span>
+                <span class="text-[10px] text-stone-500">Espacio vacío para organizar tu semana desde cero</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button onclick="handleRegisterSubmit()" class="w-full py-2.5 bg-stone-900 hover:bg-black active:scale-98 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs">
+          <span>Crear cuenta y empezar</span>
+          <span>↗</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: GESTIÓN DE CUENTA / CAMBIAR USUARIO -->
+  <!-- ========================================== -->
+  <div id="user-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">👤</span>
+          <div>
+            <h3 class="font-extrabold text-stone-800 text-sm">Cuentas & Perfiles</h3>
+            <p class="text-[10px] text-stone-500">Privacidad y semanas independientes</p>
+          </div>
+        </div>
+        <button onclick="closeModal('user-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+
+      <!-- Lista de cuentas guardadas -->
+      <div id="user-accounts-list" class="space-y-2 text-xs"></div>
+
+      <div class="space-y-2 pt-2 border-t border-stone-100">
+        <button onclick="openRegisterFromModal()" class="w-full py-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+          <span>+ Registrar nueva cuenta</span>
+        </button>
+
+        <button onclick="promptConfigurePIN()" class="w-full py-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+          <span>🔒 Proteger con PIN de acceso</span>
+        </button>
+
+        <button onclick="logoutActiveSession()" class="w-full py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+          <span>🚪 Cerrar sesión</span>
+        </button>
+      </div>
+
+      <div class="pt-1 flex justify-end">
+        <button onclick="closeModal('user-modal')" class="px-4 py-1.5 bg-stone-900 text-white rounded-xl font-bold text-xs">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CAJÓN "EN LA NUBE ☁️" (LARGO PLAZO)  -->
+  <!-- ========================================== -->
+  <div id="cloud-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-4 shadow-xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">☁️</span>
+          <div>
+            <h3 class="font-extrabold text-stone-800 text-sm">En la Nube · Metas a Largo Plazo</h3>
+            <p class="text-[10px] text-stone-500">Ideas y objetivos futuros sin saturar el día a día</p>
+          </div>
+        </div>
+        <button onclick="closeModal('cloud-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+
+      <!-- Formulario directo sin prompts -->
+      <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-100 space-y-2">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Añadir idea o meta a futuro</span>
+        <input type="text" id="cloud-input-text" placeholder="Ej: Explorar máster / viaje de verano" class="w-full p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+        <input type="text" id="cloud-input-note" placeholder="Notas o detalle (opcional)" class="w-full p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+        <button onclick="handleAddCloudTaskDirect()" class="w-full py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
+          + Subir a la nube
+        </button>
+      </div>
+
+      <div id="cloud-tasks-list" class="space-y-2 text-xs"></div>
+
+      <div class="pt-2 border-t border-stone-100 flex justify-end">
+        <button onclick="closeModal('cloud-modal')" class="px-4 py-1.5 bg-stone-900 text-white rounded-xl font-bold text-xs">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: AÑADIR / EDITAR TAREA               -->
+  <!-- ========================================== -->
+  <div id="task-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <h3 id="task-modal-title" class="font-extrabold text-stone-800 text-sm">Editar Tarea</h3>
+        <button onclick="closeModal('task-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+
+      <form onsubmit="handleTaskSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="task-edit-id">
+
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">Nombre *</label>
+          <input type="text" id="task-edit-text" required placeholder="Ej: Pádel 17:00 / Café con Carlos" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 focus:outline-none focus:border-amber-500 text-sm">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Área</label>
+            <select id="task-edit-area" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 focus:outline-none focus:border-amber-500"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">Día asignado</label>
+            <select id="task-edit-day" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 focus:outline-none focus:border-amber-500"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">Nota o detalle (opcional)</label>
+          <input type="text" id="task-edit-note" placeholder="Ej: pista 3 / apuntes / 10:00" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 focus:outline-none focus:border-amber-500">
+        </div>
+
+        <!-- Opción para mandar a la nube a largo plazo -->
+        <label class="flex items-center gap-2 p-2 rounded-xl bg-sky-50 border border-sky-100 cursor-pointer">
+          <input type="checkbox" id="task-edit-is-cloud" class="rounded text-sky-600 focus:ring-0 w-4 h-4">
+          <span class="font-bold text-sky-900 text-[11px]">Guardar en la nube ☁️ (A largo plazo)</span>
+        </label>
+
+        <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+          <button type="button" id="btn-delete-task" onclick="handleDeleteTask()" class="text-red-500 font-bold hover:underline">
+            Eliminar
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('task-modal')" class="px-3 py-2 rounded-xl border border-stone-200 text-stone-600 font-bold">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">
+              Guardar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: AJUSTES (ÁREAS, HÁBITOS, SYNC)      -->
+  <!-- ========================================== -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h3 class="font-extrabold text-stone-800 text-sm">Ajustes & Organización</h3>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+
+      <!-- Sección: Gestión de Áreas -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Tus Áreas</span>
+          <button onclick="openAddAreaModal()" class="text-xs font-bold text-amber-700 hover:underline">+ Añadir área</button>
+        </div>
+        <div id="settings-areas-list" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- Sección: Gestión de Hábitos -->
+      <div class="space-y-2 pt-3 border-t border-stone-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Tus Hábitos</span>
+          <button onclick="openAddHabitModal()" class="text-xs font-bold text-amber-700 hover:underline">+ Añadir hábito</button>
+        </div>
+        <div id="settings-habits-list" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- Sección: Nube & Supabase -->
+      <div class="space-y-2 pt-3 border-t border-stone-100">
+        <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Sincronización en la Nube (Supabase)</span>
+        <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 text-xs space-y-2">
+          <div>
+            <label class="block text-[10px] font-bold text-stone-600 mb-0.5">Project URL</label>
+            <input type="text" id="supabase-url" placeholder="https://xyz.supabase.co" class="w-full p-1.5 bg-white rounded border border-stone-200 text-[11px]">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-stone-600 mb-0.5">Anon Key</label>
+            <input type="password" id="supabase-key" placeholder="eyJhbGciOi..." class="w-full p-1.5 bg-white rounded border border-stone-200 text-[11px]">
+          </div>
+          <button onclick="saveSupabaseConfig()" class="w-full py-1.5 bg-stone-900 text-white rounded font-bold text-xs hover:bg-black transition-colors">
+            Guardar y Sincronizar
+          </button>
+        </div>
+      </div>
+
+      <!-- Restablecer -->
+      <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+        <button onclick="resetDataPrompt()" class="text-xs font-bold text-stone-400 hover:text-red-500">
+          Restablecer al mapa original
+        </button>
+        <button onclick="closeModal('settings-modal')" class="px-4 py-1.5 bg-stone-900 text-white rounded-xl font-bold text-xs">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: AÑADIR / EDITAR ÁREA                -->
+  <!-- ========================================== -->
+  <div id="area-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-3 shadow-xl text-xs">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+        <h3 id="area-modal-title" class="font-extrabold text-stone-800 text-sm">Nueva Área</h3>
+        <button onclick="closeModal('area-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+      <input type="hidden" id="area-edit-index" value="-1">
+      <div>
+        <label class="block font-bold text-stone-600 mb-1">Nombre del área *</label>
+        <input type="text" id="area-input-name" placeholder="Ej: Creatividad, Estudio..." class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800">
+      </div>
+      <div>
+        <label class="block font-bold text-stone-600 mb-1">Emoticono</label>
+        <div class="grid grid-cols-6 gap-1 text-lg p-1 bg-stone-50 rounded-xl border border-stone-200" id="area-emoji-chips"></div>
+        <input type="hidden" id="area-selected-emoji" value="📌">
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+        <button type="button" onclick="closeModal('area-modal')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold">Cancelar</button>
+        <button type="button" onclick="saveAreaFromModal()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-white font-bold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: AÑADIR / EDITAR HÁBITO              -->
+  <!-- ========================================== -->
+  <div id="habit-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-3 shadow-xl text-xs">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+        <h3 id="habit-modal-title" class="font-extrabold text-stone-800 text-sm">Nuevo Hábito</h3>
+        <button onclick="closeModal('habit-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+      <input type="hidden" id="habit-edit-index" value="-1">
+      <div>
+        <label class="block font-bold text-stone-600 mb-1">Nombre del hábito *</label>
+        <input type="text" id="habit-input-name" placeholder="Ej: Meditación, Agua, Pasos..." class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800">
+      </div>
+      <div>
+        <label class="block font-bold text-stone-600 mb-1">Emoticono</label>
+        <div class="grid grid-cols-6 gap-1 text-lg p-1 bg-stone-50 rounded-xl border border-stone-200" id="habit-emoji-chips"></div>
+        <input type="hidden" id="habit-selected-emoji" value="⭐">
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+        <button type="button" onclick="closeModal('habit-modal')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold">Cancelar</button>
+        <button type="button" onclick="saveHabitFromModal()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-white font-bold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- NOTIFICACIÓN TOAST FLOTANTE                -->
+  <!-- ========================================== -->
+  <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-900/90 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold backdrop-blur-sm toast-hidden">
+    <span id="toast-icon">✨</span>
+    <span id="toast-text">Acción realizada</span>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT: LÓGICA PRINCIPAL Y ALMACEN     -->
+  <!-- ========================================== -->
+  <script>
+    // Fechas y Días
+    const DAY_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const DAY_INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    function formatISODate(d) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function addDays(date, days) {
+      const res = new Date(date);
+      res.setDate(res.getDate() + days);
+      return res;
+    }
+
+    // Fecha inicial (23 Nov 2026)
+    let currentMonday = new Date(2026, 10, 23);
+    let recapMonthDate = new Date(2026, 10, 1);
+
+    // ==========================================
+    // SISTEMA DE AUTENTICACIÓN Y MULTI-CUENTA
+    // ==========================================
+    const ACCOUNTS_KEY = 'arantxa_app_accounts_v2';
+    const SESSION_KEY = 'arantxa_app_session_v2';
+
+    let accounts = loadAccounts();
+    let currentUserId = localStorage.getItem(SESSION_KEY) || 'arantxa';
+    let isUserLoggedIn = true;
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        'arantxa': { id: 'arantxa', name: 'Arantxa', emoji: '🌻', pin: '', email: 'arantxa@enfoque.app', created: '2026-11-23' },
+        'lucia': { id: 'lucia', name: 'Lucía', emoji: '🌱', pin: '', email: 'lucia@enfoque.app', created: '2026-11-23' }
+      };
+    }
+
+    function saveAccounts() {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    // PLANTILLA INICIAL DE ARANTXA (22 TAREAS DEL MAPA MENTAL)
+    const ARANTXA_INITIAL_STORE = {
+      areas: [
+        { id: 'laboral', name: 'Laboral', emoji: '💼', bg: '#EFF6FF', border: '#BFDBFE' },
+        { id: 'deporte', name: 'Deporte & Salud', emoji: '⚽', bg: '#F0FDF4', border: '#BBF7D0' },
+        { id: 'disfrute', name: 'Disfrute', emoji: '🎵', bg: '#FFF7ED', border: '#FED7AA' },
+        { id: 'hogar', name: 'Habita', emoji: '🏠', bg: '#FEFCE8', border: '#FEF08A' },
+        { id: 'ratas', name: 'Ratas', emoji: '🐭', bg: '#FAF5FF', border: '#E9D5FF' },
+        { id: 'vinculos', name: 'Cuidar & Lucía', emoji: '🌻', bg: '#FFF1F2', border: '#FECDD3' }
+      ],
+      habitsConfig: [
+        { id: 'h_creatina', name: 'Creatina', emoji: '💊', color: '#E63946' },
+        { id: 'h_lectura', name: 'Lectura', emoji: '📖', color: '#F4A261' }
+      ],
+      cloudTasks: [
+        { id: 'c_1', areaId: 'disfrute', text: 'Planificar viaje o ruta de verano', note: 'Mirar alojamientos tranquilos', createdAt: '2026-11-23' },
+        { id: 'c_2', areaId: 'laboral', text: 'Explorar especialización o máster', note: 'Revisar opciones cuando haya calma', createdAt: '2026-11-23' }
+      ],
+      weeks: {
+        '2026-11-23': {
+          habits: {
+            'h_creatina': [false, false, false, false, false, false, false],
+            'h_lectura': [false, false, false, false, false, false, false]
+          },
+          tasks: [
+            { id: 't_l1', areaId: 'laboral', text: 'Act. LinkedIn', date: '2026-11-23', done: false, note: '' },
+            { id: 't_l2', areaId: 'laboral', text: 'Actualiz. currículum', date: 'none', done: false, note: '' },
+            { id: 't_l3', areaId: 'laboral', text: 'Jornada laboral', date: '2026-11-23', done: true, note: 'Tachado en el mapa' },
+            { id: 't_l4', areaId: 'laboral', text: 'Formación mediación', date: 'none', done: false, note: '' },
+            { id: 't_l5', areaId: 'laboral', text: 'Café con Carlos', date: '2026-11-25', done: false, note: '10:00' },
+            { id: 't_l6', areaId: 'laboral', text: 'Charla acoso escolar', date: '2026-11-25', done: false, note: '12:00' },
+            { id: 't_d1', areaId: 'deporte', text: 'Mantener L y X de entrenes fútbol', date: '2026-11-23', done: false, note: 'Semana de prueba, ¿la q viene normal?' },
+            { id: 't_d2', areaId: 'deporte', text: 'Pádel (hacerlo más presente)', date: '2026-11-24', done: false, note: '17:00' },
+            { id: 't_d3', areaId: 'deporte', text: 'Gym fullbody', date: '2026-11-24', done: false, note: '' },
+            { id: 't_d4', areaId: 'deporte', text: 'Gym sesión general', date: '2026-11-26', done: false, note: '' },
+            { id: 't_d5', areaId: 'deporte', text: 'Gym pierna', date: '2026-11-27', done: false, note: '' },
+            { id: 't_d6', areaId: 'deporte', text: 'Correr (si me apetece)', date: '2026-11-28', done: false, note: 'Voluntario' },
+            { id: 't_f1', areaId: 'disfrute', text: 'Lista cosas que disfrutas / recuperar', date: 'none', done: false, note: 'Escribir vídeos insta, podcast, playa/ruta...' },
+            { id: 't_f2', areaId: 'disfrute', text: 'Ir un día a la playa', date: 'none', done: false, note: '' },
+            { id: 't_f3', areaId: 'disfrute', text: 'Decidir tema para aprender', date: 'none', done: false, note: 'Buscar podcast/curso/vídeo' },
+            { id: 't_h1', areaId: 'hogar', text: 'Limpieza comedor', date: 'none', done: false, note: '' },
+            { id: 't_h2', areaId: 'hogar', text: 'Meal prep: pensar comidas', date: 'none', done: false, note: '' },
+            { id: 't_h3', areaId: 'hogar', text: 'Meal prep: compra', date: 'none', done: false, note: '' },
+            { id: 't_r1', areaId: 'ratas', text: 'Lluvia ideas amiga invisible', date: 'none', done: false, note: '' },
+            { id: 't_r2', areaId: 'ratas', text: 'Mousse de limón', date: '2026-11-27', done: false, note: '' },
+            { id: 't_r3', areaId: 'ratas', text: 'Sara plan', date: 'none', done: false, note: '' },
+            { id: 't_r4', areaId: 'ratas', text: 'Acabar libreta', date: 'none', done: false, note: '' },
+            { id: 't_r5', areaId: 'ratas', text: 'Buscar inspo', date: 'none', done: false, note: '' },
+            { id: 't_v1', areaId: 'vinculos', text: 'Pensar un plan para las 2', date: 'none', done: false, note: '«Cuidar, también de Lucía ♡»' },
+            { id: 't_v2', areaId: 'vinculos', text: 'Cita y pausa de autocuidado', date: 'none', done: false, note: '' }
+          ]
+        }
+      }
+    };
+
+    let store = loadUserStore(currentUserId);
+
+    function getUserStorageKey(userId) {
+      return `arantxa_store_${userId}_v6`;
+    }
+
+    function loadUserStore(userId) {
+      try {
+        const raw = localStorage.getItem(getUserStorageKey(userId));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.areas && parsed.weeks) {
+            if (!parsed.cloudTasks) parsed.cloudTasks = [];
+            return parsed;
+          }
+        }
+      } catch (e) {}
+
+      if (userId === 'arantxa') {
+        return JSON.parse(JSON.stringify(ARANTXA_INITIAL_STORE));
+      }
+
+      return {
+        areas: [
+          { id: 'general', name: 'General', emoji: '🌱', bg: '#EFF6FF', border: '#BFDBFE' },
+          { id: 'proyectos', name: 'Proyectos', emoji: '✨', bg: '#FEFCE8', border: '#FEF08A' },
+          { id: 'salud', name: 'Salud', emoji: '🏃‍♀️', bg: '#F0FDF4', border: '#BBF7D0' }
+        ],
+        habitsConfig: [
+          { id: 'h_1', name: 'Hábito diario', emoji: '⭐', color: '#2A9D8F' }
+        ],
+        cloudTasks: [],
+        weeks: {}
+      };
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(getUserStorageKey(currentUserId), JSON.stringify(store));
+        syncToSupabaseIfConfigured();
+      } catch (e) {
+        console.warn('Storage error:', e);
+      }
+      renderAll();
+    }
+
+    // ==========================================
+    // FLUJO DE LOGIN / REGISTRO / SESIÓN
+    // ==========================================
+    let selectedAuthUserId = 'arantxa';
+
+    function initAuthEmojiGrid() {
+      const emojis = ['🌻', '🐜', '🌱', '☕', '🎨', '📚', '🧘‍♀️', '🏃‍♀️', '✨', '🍋', '💡', '🌿'];
+      const grid = document.getElementById('reg-emoji-grid');
+      grid.innerHTML = '';
+      emojis.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-2 rounded-xl text-center hover:bg-amber-100 transition-colors ${em === '🌻' ? 'bg-amber-200/70 border border-amber-300' : ''}`;
+        btn.innerText = em;
+        btn.onclick = () => {
+          document.getElementById('reg-selected-emoji').value = em;
+          Array.from(grid.children).forEach(c => c.className = 'p-2 rounded-xl text-center hover:bg-amber-100 transition-colors');
+          btn.className = 'p-2 rounded-xl text-center bg-amber-200/70 border border-amber-300';
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function showAuthScreen() {
+      isUserLoggedIn = false;
+      renderQuickAccounts();
+      initAuthEmojiGrid();
+      document.getElementById('auth-screen-overlay').classList.remove('hidden');
+      document.getElementById('auth-screen-overlay').classList.add('flex');
+    }
+
+    function hideAuthScreen() {
+      isUserLoggedIn = true;
+      document.getElementById('auth-screen-overlay').classList.add('hidden');
+      document.getElementById('auth-screen-overlay').classList.remove('flex');
+    }
+
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const loginForm = document.getElementById('auth-form-login');
+      const regForm = document.getElementById('auth-form-register');
+
+      if (tab === 'login') {
+        loginTab.className = 'py-2 rounded-lg bg-white text-stone-900 shadow-xs transition-all';
+        regTab.className = 'py-2 rounded-lg text-stone-500 hover:text-stone-800 transition-all';
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+      } else {
+        regTab.className = 'py-2 rounded-lg bg-white text-stone-900 shadow-xs transition-all';
+        loginTab.className = 'py-2 rounded-lg text-stone-500 hover:text-stone-800 transition-all';
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      }
+    }
+
+    function renderQuickAccounts() {
+      const container = document.getElementById('auth-quick-accounts');
+      container.innerHTML = '';
+
+      Object.values(accounts).forEach(acc => {
+        const isSel = (acc.id === selectedAuthUserId);
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+          isSel ? 'bg-amber-50 border-amber-300 shadow-2xs' : 'bg-stone-50 border-stone-200 hover:bg-stone-100'
+        }`;
+        card.onclick = () => selectAuthAccount(acc.id);
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${acc.emoji}</span>
+            <div>
+              <span class="font-extrabold text-stone-900 text-xs block">${acc.name}</span>
+              <span class="text-[10px] text-stone-400">${acc.pin ? '🔒 Protegida con PIN' : 'Acceso inmediato'}</span>
+            </div>
+          </div>
+          ${isSel ? '<span class="text-[10px] font-black text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">Seleccionada</span>' : ''}
+        `;
+        container.appendChild(card);
+      });
+
+      const selAcc = accounts[selectedAuthUserId];
+      const pinGroup = document.getElementById('auth-pin-input-group');
+      if (selAcc && selAcc.pin) {
+        pinGroup.classList.remove('hidden');
+      } else {
+        pinGroup.classList.add('hidden');
+      }
+    }
+
+    function selectAuthAccount(userId) {
+      selectedAuthUserId = userId;
+      renderQuickAccounts();
+    }
+
+    function handleLoginSubmit() {
+      const acc = accounts[selectedAuthUserId];
+      if (!acc) return;
+
+      if (acc.pin) {
+        const pinVal = document.getElementById('auth-login-pin').value.trim();
+        if (pinVal !== acc.pin) {
+          showToast('PIN incorrecto. Inténtalo de nuevo.', '🔒');
+          return;
+        }
+      }
+
+      currentUserId = acc.id;
+      localStorage.setItem(SESSION_KEY, currentUserId);
+      store = loadUserStore(currentUserId);
+      hideAuthScreen();
+      showToast(`¡Hola de nuevo, ${acc.name}!`, acc.emoji);
+      renderAll();
+    }
+
+    function handleRegisterSubmit() {
+      const name = document.getElementById('reg-name').value.trim();
+      if (!name) {
+        showToast('Por favor escribe tu nombre', '⚠️');
+        return;
+      }
+      const emoji = document.getElementById('reg-selected-emoji').value || '🌱';
+      const pin = document.getElementById('reg-pin').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const template = document.querySelector('input[name="reg-template"]:checked').value;
+
+      const newId = 'user_' + Date.now();
+      accounts[newId] = {
+        id: newId,
+        name,
+        emoji,
+        pin,
+        email,
+        created: formatISODate(new Date())
+      };
+      saveAccounts();
+
+      if (template === 'arantxa') {
+        const cloned = JSON.parse(JSON.stringify(ARANTXA_INITIAL_STORE));
+        localStorage.setItem(getUserStorageKey(newId), JSON.stringify(cloned));
+      }
+
+      currentUserId = newId;
+      localStorage.setItem(SESSION_KEY, currentUserId);
+      store = loadUserStore(newId);
+      hideAuthScreen();
+      showToast(`Cuenta creada para ${name}`, '✨');
+      renderAll();
+    }
+
+    function logoutActiveSession() {
+      closeModal('user-modal');
+      showAuthScreen();
+      showToast('Sesión cerrada', '🚪');
+    }
+
+    function switchUser(userId) {
+      const acc = accounts[userId];
+      if (!acc) return;
+
+      if (acc.pin) {
+        const entered = prompt(`Introduce el PIN para ${acc.name}:`);
+        if (entered !== acc.pin) {
+          showToast('PIN incorrecto', '🔒');
+          return;
+        }
+      }
+
+      currentUserId = userId;
+      localStorage.setItem(SESSION_KEY, userId);
+      store = loadUserStore(userId);
+      closeModal('user-modal');
+      showToast(`Cambiado a ${acc.name}`, acc.emoji);
+      renderAll();
+    }
+
+    function promptConfigurePIN() {
+      const acc = accounts[currentUserId];
+      const newPin = prompt(`Configurar PIN para ${acc.name} (déjalo vacío para quitarlo):`, acc.pin || '');
+      if (newPin !== null) {
+        acc.pin = newPin.trim();
+        saveAccounts();
+        showToast(acc.pin ? 'PIN configurado con éxito' : 'PIN desactivado', '🔒');
+        renderUserAccountsList();
+      }
+    }
+
+    // ==========================================
+    // ROLLING BACKLOG SIN FRICCIONES (SIN FECHA)
+    // ==========================================
+    function getCurrentWeekData() {
+      const key = formatISODate(currentMonday);
+      if (!store.weeks[key]) {
+        const habitsInit = {};
+        store.habitsConfig.forEach(h => {
+          habitsInit[h.id] = [false, false, false, false, false, false, false];
+        });
+        store.weeks[key] = {
+          habits: habitsInit,
+          tasks: []
+        };
+      }
+      
+      store.habitsConfig.forEach(h => {
+        if (!store.weeks[key].habits[h.id]) {
+          store.weeks[key].habits[h.id] = [false, false, false, false, false, false, false];
+        }
+      });
+
+      // Recorrer semanas anteriores para tareas sin fecha no resueltas
+      const currentTasks = store.weeks[key].tasks;
+      const currentIds = new Set(currentTasks.map(t => t.id));
+
+      Object.keys(store.weeks).forEach(otherKey => {
+        if (otherKey < key) {
+          store.weeks[otherKey].tasks.forEach(t => {
+            if ((t.date === 'none' || !t.date) && !t.done && !currentIds.has(t.id)) {
+              currentTasks.push(JSON.parse(JSON.stringify(t)));
+              currentIds.add(t.id);
+            }
+          });
+        }
+      });
+
+      return store.weeks[key];
+    }
+
+    // ==========================================
+    // NAVEGACIÓN Y VISTAS
+    // ==========================================
+    let activeView = 'areas';
+
+    function switchView(view) {
+      activeView = view;
+      document.getElementById('view-areas').classList.toggle('hidden', view !== 'areas');
+      document.getElementById('view-week').classList.toggle('hidden', view !== 'week');
+      document.getElementById('view-recap').classList.toggle('hidden', view !== 'recap');
+
+      document.getElementById('week-nav-bar').classList.toggle('hidden', view === 'recap');
+      document.getElementById('habits-section').classList.toggle('hidden', view === 'recap');
+
+      const tabs = {
+        areas: document.getElementById('tab-btn-areas'),
+        week: document.getElementById('tab-btn-week'),
+        recap: document.getElementById('tab-btn-recap')
+      };
+
+      Object.keys(tabs).forEach(k => {
+        if (k === view) {
+          tabs[k].className = 'py-2 rounded-lg bg-white text-stone-900 shadow-xs flex items-center justify-center gap-1 transition-all';
+        } else {
+          tabs[k].className = 'py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all';
+        }
+      });
+
+      if (view === 'recap') {
+        renderRecapView();
+      }
+    }
+
+    function navigateWeek(delta) {
+      currentMonday = addDays(currentMonday, delta * 7);
+      renderAll();
+    }
+
+    function goToCurrentWeek() {
+      currentMonday = new Date(2026, 10, 23);
+      renderAll();
+    }
+
+    function renderWeekHeader() {
+      const user = accounts[currentUserId] || { name: 'Arantxa', emoji: '🌻' };
+      document.getElementById('user-header-emoji').innerText = user.emoji;
+      document.getElementById('user-header-title').innerText = `Semana de ${user.name}`;
+
+      const sunday = addDays(currentMonday, 6);
+      const startDay = currentMonday.getDate();
+      const endDay = sunday.getDate();
+      const startMonth = MONTH_NAMES[currentMonday.getMonth()];
+      const endMonth = MONTH_NAMES[sunday.getMonth()];
+
+      const monthLabel = (startMonth === endMonth) ? `${startMonth} ${currentMonday.getFullYear()}` : `${startMonth} — ${endMonth} ${sunday.getFullYear()}`;
+      document.getElementById('week-dates-sublabel').innerText = `${startDay} ${startMonth.slice(0,3)} — ${endDay} ${endMonth.slice(0,3)} ${sunday.getFullYear()}`;
+
+      // Comprobar si es la semana actual
+      const isOriginal = (formatISODate(currentMonday) === '2026-11-23');
+      const badge = document.getElementById('current-week-badge');
+      if (isOriginal) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const cloudCount = (store.cloudTasks || []).length;
+      document.getElementById('cloud-badge-count').innerText = cloudCount;
+    }
+
+    // ==========================================
+    // RENDER: HÁBITOS
+    // ==========================================
+    function renderHabits() {
+      const container = document.getElementById('habits-list');
+      container.innerHTML = '';
+      const weekData = getCurrentWeekData();
+
+      if (store.habitsConfig.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-2">No hay hábitos configurados. Pulsa en "+ Añadir".</p>`;
+        return;
+      }
+
+      store.habitsConfig.forEach(habit => {
+        const checks = weekData.habits[habit.id] || [false, false, false, false, false, false, false];
+        const doneCount = checks.filter(Boolean).length;
+
+        const card = document.createElement('div');
+        card.className = 'p-2 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-col gap-1.5';
+
+        let daysHtml = '';
+        DAY_INITIALS.forEach((initial, dIdx) => {
+          const isDone = checks[dIdx];
+          const bg = isDone ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-white text-stone-500 border border-stone-200 hover:bg-stone-100';
+          daysHtml += `
+            <button onclick="toggleHabitDay('${habit.id}', ${dIdx})" class="habit-day-btn ${bg}" title="${DAY_NAMES[dIdx]}">
+              ${initial}
+            </button>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5 font-bold text-stone-800">
+              <span class="text-base">${habit.emoji}</span>
+              <span>${habit.name}</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-stone-500">${doneCount}/7 días</span>
+          </div>
+          <div class="flex items-center gap-1">
+            ${daysHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleHabitDay(habitId, dayIndex) {
+      const weekData = getCurrentWeekData();
+      if (!weekData.habits[habitId]) {
+        weekData.habits[habitId] = [false, false, false, false, false, false, false];
+      }
+      weekData.habits[habitId][dayIndex] = !weekData.habits[habitId][dayIndex];
+      saveStore();
+    }
+
+    // ==========================================
+    // RENDER: VISTA MAPA POR ÁREAS
+    // ==========================================
+    function renderAreasView() {
+      const container = document.getElementById('areas-cards-container');
+      container.innerHTML = '';
+      const weekData = getCurrentWeekData();
+
+      store.areas.forEach(area => {
+        const areaTasks = weekData.tasks.filter(t => t.areaId === area.id);
+        const doneCount = areaTasks.filter(t => t.done).length;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-3.5 border transition-all';
+        card.style.backgroundColor = area.bg || '#FFFFFF';
+        card.style.borderColor = area.border || '#EBE4DA';
+
+        let tasksHtml = '';
+        if (areaTasks.length === 0) {
+          tasksHtml = `<p class="text-xs text-stone-400 italic py-1">Sin acciones anotadas.</p>`;
+        } else {
+          tasksHtml = `<div class="space-y-1.5 mt-2">`;
+          areaTasks.forEach(task => {
+            const hasDate = (task.date && task.date !== 'none');
+            let dateLabel = 'Sin fecha';
+            let dateBadgeClass = 'bg-stone-100 text-stone-600 border border-stone-200';
+
+            if (hasDate) {
+              const dParts = task.date.split('-');
+              const dayNum = parseInt(dParts[2], 10);
+              const mIndex = parseInt(dParts[1], 10) - 1;
+              dateLabel = `${dayNum} ${MONTH_NAMES[mIndex].slice(0,3)}`;
+              dateBadgeClass = 'bg-amber-100 text-amber-800 font-bold border border-amber-200';
+            }
+
+            tasksHtml += `
+              <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white/90 border border-stone-200/60 shadow-2xs">
+                <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditTaskModal('${task.id}')">
+                  <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
+                  <div class="flex-1">
+                    <p class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">
+                      ${task.text}
+                    </p>
+                    ${task.note ? `<p class="text-[10px] text-stone-500 font-medium">${task.note}</p>` : ''}
+                  </div>
+                </div>
+                <button onclick="quickMoveTaskDate('${task.id}')" class="text-[10px] px-2 py-0.5 rounded-full ${dateBadgeClass} shrink-0 hover:scale-105 active:scale-95 transition-transform" title="Cambiar fecha o asignar a día">
+                  ${dateLabel}
+                </button>
+              </div>
+            `;
+          });
+          tasksHtml += `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">${area.emoji}</span>
+              <h3 class="font-extrabold text-sm text-stone-800 tracking-tight">${area.name}</h3>
+              <span class="text-[10px] font-bold text-stone-500 bg-white/80 px-2 py-0.2 rounded-full border border-stone-200/50">
+                ${doneCount}/${areaTasks.length}
+              </span>
+            </div>
+            <button onclick="openAddTaskModalForArea('${area.id}')" class="text-xs font-bold text-amber-800 bg-white/80 hover:bg-white px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs active:scale-95 transition-all">
+              + Acción
+            </button>
+          </div>
+          ${tasksHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // RENDER: VISTA SEMANAL DÍA A DÍA
+    // ==========================================
+    function renderWeekView() {
+      const container = document.getElementById('week-days-container');
+      container.innerHTML = '';
+      const weekData = getCurrentWeekData();
+
+      // 7 días de la semana
+      for (let i = 0; i < 7; i++) {
+        const dayDate = addDays(currentMonday, i);
+        const dateIso = formatISODate(dayDate);
+        const dayTasks = weekData.tasks.filter(t => t.date === dateIso);
+        const isToday = (dateIso === formatISODate(new Date()));
+
+        const dayCard = document.createElement('div');
+        dayCard.className = `p-3 rounded-2xl border transition-all ${
+          isToday ? 'bg-amber-50/40 border-amber-300' : 'bg-white border-stone-200'
+        }`;
+
+        let tasksHtml = '';
+        if (dayTasks.length === 0) {
+          tasksHtml = `<p class="text-xs text-stone-400 italic py-1">Sin tareas asignadas.</p>`;
+        } else {
+          tasksHtml = `<div class="space-y-1.5 mt-2">`;
+          dayTasks.forEach(task => {
+            const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+            tasksHtml += `
+              <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200/80">
+                <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditTaskModal('${task.id}')">
+                  <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs">${area.emoji}</span>
+                      <p class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">
+                        ${task.text}
+                      </p>
+                    </div>
+                    ${task.note ? `<p class="text-[10px] text-stone-500 font-medium pl-4">${task.note}</p>` : ''}
+                  </div>
+                </div>
+                <button onclick="quickMoveTaskDate('${task.id}')" class="text-[10px] text-stone-400 hover:text-stone-700 font-bold px-1.5 py-0.5 rounded border border-stone-200 bg-white" title="Mover día">
+                  ⇄
+                </button>
+              </div>
+            `;
+          });
+          tasksHtml += `</div>`;
+        }
+
+        dayCard.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-stone-800 uppercase tracking-wider">${DAY_NAMES[i]}</span>
+              <span class="text-xs font-bold text-amber-700">${dayDate.getDate()} ${MONTH_NAMES[dayDate.getMonth()].slice(0,3)}</span>
+              ${isToday ? '<span class="text-[9px] font-black uppercase bg-amber-500 text-white px-1.5 py-0.2 rounded">Hoy</span>' : ''}
+            </div>
+            <button onclick="openAddTaskModalForDate('${dateIso}')" class="text-xs font-bold text-amber-800 hover:underline">
+              + Tarea
+            </button>
+          </div>
+          ${tasksHtml}
+        `;
+        container.appendChild(dayCard);
+      }
+
+      // Bloque "Sin fecha asignada" (Rolling Backlog)
+      const undatedTasks = weekData.tasks.filter(t => !t.date || t.date === 'none');
+      const undatedCard = document.createElement('div');
+      undatedCard.className = 'p-3 rounded-2xl bg-stone-100/70 border border-stone-200 mt-3';
+
+      let undatedHtml = '';
+      if (undatedTasks.length === 0) {
+        undatedHtml = `<p class="text-xs text-stone-400 italic py-1">No hay tareas pendientes sin fecha.</p>`;
+      } else {
+        undatedHtml = `<div class="space-y-1.5 mt-2">`;
+        undatedTasks.forEach(task => {
+          const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+          undatedHtml += `
+            <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white border border-stone-200 shadow-2xs">
+              <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditTaskModal('${task.id}')">
+                <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
+                <div class="flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs">${area.emoji}</span>
+                    <p class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">
+                      ${task.text}
+                    </p>
+                  </div>
+                  ${task.note ? `<p class="text-[10px] text-stone-500 font-medium pl-4">${task.note}</p>` : ''}
+                </div>
+              </div>
+              <button onclick="quickMoveTaskDate('${task.id}')" class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full hover:scale-105 active:scale-95 transition-transform" title="Poner fecha a esta tarea">
+                Poner fecha ↗
+              </button>
+            </div>
+          `;
+        });
+        undatedHtml += `</div>`;
+      }
+
+      undatedCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-sm">📌</span>
+            <div>
+              <h4 class="text-xs font-black text-stone-800">Sin fecha asignada · Backlog Activo</h4>
+              <p class="text-[10px] text-stone-500">Pasan automáticamente fijas a las siguientes semanas hasta completarse</p>
+            </div>
+          </div>
+          <button onclick="openAddTaskModalForDate('none')" class="text-xs font-bold text-amber-800 hover:underline">
+            + Añadir
+          </button>
+        </div>
+        ${undatedHtml}
+      `;
+      container.appendChild(undatedCard);
+    }
+
+    // ==========================================
+    // RENDER: VISTA C (LOGROS & RECAP MENSUAL)
+    // ==========================================
+    function renderRecapView() {
+      const container = document.getElementById('recap-container');
+      container.innerHTML = '';
+
+      const targetMonth = recapMonthDate.getMonth();
+      const targetYear = recapMonthDate.getFullYear();
+      const monthTitle = `${MONTH_NAMES[targetMonth]} ${targetYear}`;
+
+      // Recolectar todas las tareas completadas en ese mes
+      let monthlyDoneTasks = [];
+      let monthlyTotalTasks = 0;
+      let areaVictories = {};
+
+      store.areas.forEach(a => {
+        areaVictories[a.id] = { count: 0, area: a };
+      });
+
+      Object.entries(store.weeks).forEach(([wKey, wData]) => {
+        const wDate = new Date(wKey);
+        const wMonth = wDate.getMonth();
+        const wYear = wDate.getFullYear();
+
+        if (wMonth === targetMonth && wYear === targetYear) {
+          (wData.tasks || []).forEach(t => {
+            monthlyTotalTasks++;
+            if (t.done) {
+              monthlyDoneTasks.push({ ...t, weekKey: wKey });
+              if (areaVictories[t.areaId]) {
+                areaVictories[t.areaId].count++;
+              }
+            }
+          });
+        }
+      });
+
+      const totalDone = monthlyDoneTasks.length;
+      const rate = monthlyTotalTasks === 0 ? 0 : Math.round((totalDone / monthlyTotalTasks) * 100);
+
+      // Tarjeta principal del recap
+      const headerCard = document.createElement('div');
+      headerCard.className = 'bg-white rounded-2xl p-4 card-border space-y-3';
+      headerCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <button onclick="navigateRecapMonth(-1)" class="w-8 h-8 rounded-lg bg-stone-50 border border-stone-200 text-stone-700 font-bold hover:bg-stone-100">◀</button>
+          <div class="text-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Recap Mensual de Logros</span>
+            <h3 class="text-sm font-extrabold text-stone-900">${monthTitle}</h3>
+          </div>
+          <button onclick="navigateRecapMonth(1)" class="w-8 h-8 rounded-lg bg-stone-50 border border-stone-200 text-stone-700 font-bold hover:bg-stone-100">▶</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-stone-100 text-center">
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="text-2xl font-black text-amber-800">${totalDone}</span>
+            <span class="text-[10px] font-bold text-amber-900 block uppercase tracking-wider">Victorias conseguidas</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="text-2xl font-black text-emerald-800">${rate}%</span>
+            <span class="text-[10px] font-bold text-emerald-900 block uppercase tracking-wider">Tasa de cumplimiento</span>
+          </div>
+        </div>
+      `;
+      container.appendChild(headerCard);
+
+      // Gráfica de distribución por áreas
+      const statsCard = document.createElement('div');
+      statsCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
+      let barsHtml = '';
+
+      Object.values(areaVictories).forEach(item => {
+        const area = item.area;
+        const count = item.count;
+        const pct = totalDone === 0 ? 0 : Math.round((count / totalDone) * 100);
+
+        barsHtml += `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-stone-700 flex items-center gap-1.5">
+                <span>${area.emoji}</span>
+                <span>${area.name}</span>
+              </span>
+              <span class="font-extrabold text-stone-900 text-[11px]">${count} logradas (${pct}%)</span>
+            </div>
+            <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden border border-stone-200/50">
+              <div class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      statsCard.innerHTML = `
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Distribución de Victorias</h4>
+        <div class="space-y-2.5 pt-1">
+          ${barsHtml}
+        </div>
+      `;
+      container.appendChild(statsCard);
+
+      // Muro de Logros Conseguidos
+      const victoriesCard = document.createElement('div');
+      victoriesCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
+
+      let listHtml = '';
+      if (monthlyDoneTasks.length === 0) {
+        listHtml = `<p class="text-xs text-stone-400 italic py-2 text-center">Aún no hay victorias registradas para ${monthTitle}. ¡A por ellas!</p>`;
+      } else {
+        listHtml = `<div class="space-y-1.5">`;
+        monthlyDoneTasks.forEach(task => {
+          const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+          listHtml += `
+            <div class="flex items-center gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200 text-xs">
+              <span class="text-emerald-600 font-bold">✓</span>
+              <span class="text-base">${area.emoji}</span>
+              <span class="font-bold text-stone-800 flex-1">${task.text}</span>
+              ${task.note ? `<span class="text-[10px] text-stone-400 font-medium">${task.note}</span>` : ''}
+            </div>
+          `;
+        });
+        listHtml += `</div>`;
+      }
+
+      victoriesCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Muro de Logros Conseguidos</h4>
+          <span class="text-[10px] font-bold text-stone-400">Poniendo en valor lo avanzado</span>
+        </div>
+        ${listHtml}
+      `;
+      container.appendChild(victoriesCard);
+    }
+
+    function navigateRecapMonth(delta) {
+      recapMonthDate.setMonth(recapMonthDate.getMonth() + delta);
+      renderRecapView();
+    }
+
+    // ==========================================
+    // CAJÓN EN LA NUBE ☁️ (METAS A LARGO PLAZO)
+    // ==========================================
+    function openCloudModal() {
+      renderCloudTasks();
+      openModal('cloud-modal');
+    }
+
+    function renderCloudTasks() {
+      const container = document.getElementById('cloud-tasks-list');
+      container.innerHTML = '';
+      const list = store.cloudTasks || [];
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-4">No hay ideas en la nube. ¡Añade metas a largo plazo arriba para no olvidarlas!</p>`;
+        return;
+      }
+
+      list.forEach((item, idx) => {
+        const area = store.areas.find(a => a.id === item.areaId) || { emoji: '📌', name: 'General' };
+        const card = document.createElement('div');
+        card.className = 'p-2.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-2';
+        card.innerHTML = `
+          <div class="flex items-start gap-2 flex-1">
+            <span class="text-base mt-0.5">${area.emoji}</span>
+            <div class="flex-1">
+              <span class="font-bold text-stone-800 text-xs block">${item.text}</span>
+              ${item.note ? `<span class="text-[10px] text-stone-500 block">${item.note}</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="bringCloudTaskToCurrentWeek(${idx})" class="text-[10px] bg-amber-500 text-white font-bold px-2 py-1 rounded-lg hover:bg-amber-600 active:scale-95 transition-all shadow-2xs" title="Bajar a la semana activa">
+              Bajar ⬇️
+            </button>
+            <button onclick="deleteCloudTask(${idx})" class="text-stone-300 hover:text-red-500 font-bold p-1 text-sm">
+              ×
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function handleAddCloudTaskDirect() {
+      const textInput = document.getElementById('cloud-input-text');
+      const noteInput = document.getElementById('cloud-input-note');
+      const text = textInput.value.trim();
+      const note = noteInput.value.trim();
+
+      if (!text) {
+        showToast('Escribe el nombre de la idea', '⚠️');
+        return;
+      }
+
+      if (!store.cloudTasks) store.cloudTasks = [];
+      store.cloudTasks.push({
+        id: 'c_' + Date.now(),
+        areaId: store.areas[0] ? store.areas[0].id : 'general',
+        text,
+        note,
+        createdAt: formatISODate(new Date())
+      });
+
+      textInput.value = '';
+      noteInput.value = '';
+      saveStore();
+      renderCloudTasks();
+      showToast('Meta guardada en la nube ☁️', '✨');
+    }
+
+    function bringCloudTaskToCurrentWeek(idx) {
+      const task = store.cloudTasks[idx];
+      if (!task) return;
+
+      const weekData = getCurrentWeekData();
+      weekData.tasks.push({
+        id: 't_' + Date.now(),
+        areaId: task.areaId,
+        text: task.text,
+        date: 'none',
+        done: false,
+        note: task.note
+      });
+
+      store.cloudTasks.splice(idx, 1);
+      saveStore();
+      renderCloudTasks();
+      showToast(`"${task.text}" bajada a tu semana activa`, '🌻');
+    }
+
+    function deleteCloudTask(idx) {
+      if (confirm('¿Eliminar esta idea de la nube?')) {
+        store.cloudTasks.splice(idx, 1);
+        saveStore();
+        renderCloudTasks();
+        showToast('Idea eliminada de la nube', '🗑️');
+      }
+    }
+
+    // ==========================================
+    // MODALES Y ACCIONES DE TAREAS
+    // ==========================================
+    function toggleTaskDone(id) {
+      const weekData = getCurrentWeekData();
+      const task = weekData.tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        if (task.done) {
+          task.completedAt = new Date().toISOString();
+          task.completedWeek = formatISODate(currentMonday);
+        } else {
+          delete task.completedAt;
+          delete task.completedWeek;
+        }
+
+        // Sincronizar estado en cualquier otra semana previa para no resucitar
+        Object.keys(store.weeks).forEach(wKey => {
+          const match = store.weeks[wKey].tasks.find(t => t.id === id);
+          if (match) {
+            match.done = task.done;
+            match.completedAt = task.completedAt;
+          }
+        });
+
+        saveStore();
+      }
+    }
+
+    function quickMoveTaskDate(id) {
+      const weekData = getCurrentWeekData();
+      const task = weekData.tasks.find(t => t.id === id);
+      if (!task) return;
+
+      let menu = 'Elige el día para esta tarea:
+';
+      DAY_NAMES.forEach((name, i) => {
+        const d = addDays(currentMonday, i);
+        menu += `${i+1}. ${name} (${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0,3)})
+`;
+      });
+      menu += '8. Sin fecha específica (Backlog)
+';
+      menu += '9. Mandar a la nube ☁️ (Largo plazo)';
+
+      const choice = prompt(menu, '1');
+      if (!choice) return;
+
+      const num = parseInt(choice, 10);
+      if (num >= 1 && num <= 7) {
+        task.date = formatISODate(addDays(currentMonday, num - 1));
+        // Si tenía presencia en semanas anteriores como sin fecha, limpiarla
+        Object.keys(store.weeks).forEach(wKey => {
+          if (wKey !== formatISODate(currentMonday)) {
+            store.weeks[wKey].tasks = store.weeks[wKey].tasks.filter(t => t.id !== id);
+          }
+        });
+      } else if (num === 8) {
+        task.date = 'none';
+      } else if (num === 9) {
+        if (!store.cloudTasks) store.cloudTasks = [];
+        store.cloudTasks.push({
+          id: 'c_' + Date.now(),
+          areaId: task.areaId,
+          text: task.text,
+          note: task.note,
+          createdAt: formatISODate(new Date())
+        });
+        weekData.tasks = weekData.tasks.filter(t => t.id !== id);
+        showToast('Enviada al cajón en la nube', '☁️');
+      }
+      saveStore();
+    }
+
+    function openAddTaskModalForArea(areaId) {
+      populateTaskModalSelects();
+      document.getElementById('task-modal-title').innerText = 'Nueva Acción';
+      document.getElementById('task-edit-id').value = '';
+      document.getElementById('task-edit-text').value = '';
+      document.getElementById('task-edit-note').value = '';
+      document.getElementById('task-edit-area').value = areaId;
+      document.getElementById('task-edit-day').value = 'none';
+      document.getElementById('task-edit-is-cloud').checked = false;
+      document.getElementById('btn-delete-task').classList.add('hidden');
+      openModal('task-modal');
+    }
+
+    function openAddTaskModalForDate(dateStr) {
+      populateTaskModalSelects();
+      document.getElementById('task-modal-title').innerText = 'Nueva Acción';
+      document.getElementById('task-edit-id').value = '';
+      document.getElementById('task-edit-text').value = '';
+      document.getElementById('task-edit-note').value = '';
+      document.getElementById('task-edit-area').value = store.areas[0] ? store.areas[0].id : '';
+      document.getElementById('task-edit-day').value = dateStr;
+      document.getElementById('task-edit-is-cloud').checked = false;
+      document.getElementById('btn-delete-task').classList.add('hidden');
+      openModal('task-modal');
+    }
+
+    function openEditTaskModal(id) {
+      const weekData = getCurrentWeekData();
+      const task = weekData.tasks.find(t => t.id === id);
+      if (!task) return;
+
+      populateTaskModalSelects();
+      document.getElementById('task-modal-title').innerText = 'Editar Acción';
+      document.getElementById('task-edit-id').value = task.id;
+      document.getElementById('task-edit-text').value = task.text;
+      document.getElementById('task-edit-note').value = task.note || '';
+      document.getElementById('task-edit-area').value = task.areaId;
+      document.getElementById('task-edit-day').value = task.date || 'none';
+      document.getElementById('task-edit-is-cloud').checked = false;
+      document.getElementById('btn-delete-task').classList.remove('hidden');
+      openModal('task-modal');
+    }
+
+    function populateTaskModalSelects() {
+      const areaSelect = document.getElementById('task-edit-area');
+      areaSelect.innerHTML = '';
+      store.areas.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.innerText = `${a.emoji} ${a.name}`;
+        areaSelect.appendChild(opt);
+      });
+
+      const daySelect = document.getElementById('task-edit-day');
+      daySelect.innerHTML = '';
+
+      const noneOpt = document.createElement('option');
+      noneOpt.value = 'none';
+      noneOpt.innerText = '📌 Sin fecha (Backlog)';
+      daySelect.appendChild(noneOpt);
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(currentMonday, i);
+        const iso = formatISODate(d);
+        const opt = document.createElement('option');
+        opt.value = iso;
+        opt.innerText = `${DAY_NAMES[i]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0,3)}`;
+        daySelect.appendChild(opt);
+      }
+    }
+
+    function handleTaskSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('task-edit-id').value;
+      const text = document.getElementById('task-edit-text').value.trim();
+      const areaId = document.getElementById('task-edit-area').value;
+      const date = document.getElementById('task-edit-day').value;
+      const note = document.getElementById('task-edit-note').value.trim();
+      const isCloud = document.getElementById('task-edit-is-cloud').checked;
+
+      if (!text) return;
+
+      if (isCloud) {
+        if (!store.cloudTasks) store.cloudTasks = [];
+        store.cloudTasks.push({
+          id: 'c_' + Date.now(),
+          areaId,
+          text,
+          note,
+          createdAt: formatISODate(new Date())
+        });
+        if (id) {
+          const weekData = getCurrentWeekData();
+          weekData.tasks = weekData.tasks.filter(t => t.id !== id);
+        }
+        showToast('Enviada a la nube ☁️', '✨');
+      } else {
+        const weekData = getCurrentWeekData();
+        if (id) {
+          const task = weekData.tasks.find(t => t.id === id);
+          if (task) {
+            task.text = text;
+            task.areaId = areaId;
+            task.date = date;
+            task.note = note;
+          }
+          // Si ahora tiene fecha, limpiar de semanas anteriores
+          if (date && date !== 'none') {
+            Object.keys(store.weeks).forEach(wKey => {
+              if (wKey !== formatISODate(currentMonday)) {
+                store.weeks[wKey].tasks = store.weeks[wKey].tasks.filter(t => t.id !== id);
+              }
+            });
+          }
+        } else {
+          weekData.tasks.push({
+            id: 't_' + Date.now(),
+            areaId,
+            text,
+            date,
+            done: false,
+            note
+          });
+        }
+      }
+
+      closeModal('task-modal');
+      saveStore();
+    }
+
+    function handleDeleteTask() {
+      const id = document.getElementById('task-edit-id').value;
+      if (id && confirm('¿Eliminar esta tarea definitivamente?')) {
+        Object.keys(store.weeks).forEach(wKey => {
+          store.weeks[wKey].tasks = store.weeks[wKey].tasks.filter(t => t.id !== id);
+        });
+        closeModal('task-modal');
+        saveStore();
+        showToast('Tarea eliminada', '🗑️');
+      }
+    }
+
+    // ==========================================
+    // MODAL DE PERFILES Y CUENTAS
+    // ==========================================
+    function openUserModal() {
+      renderUserAccountsList();
+      openModal('user-modal');
+    }
+
+    function renderUserAccountsList() {
+      const container = document.getElementById('user-accounts-list');
+      container.innerHTML = '';
+
+      Object.values(accounts).forEach(acc => {
+        const isActive = (acc.id === currentUserId);
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+          isActive ? 'bg-amber-50 border-amber-300 shadow-2xs' : 'bg-stone-50 border-stone-200 hover:bg-stone-100'
+        }`;
+        div.onclick = () => switchUser(acc.id);
+        div.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-xl">${acc.emoji}</span>
+            <div>
+              <span class="font-extrabold text-stone-800 text-xs block">${acc.name}</span>
+              <span class="text-[10px] text-stone-400">${acc.pin ? '🔒 Con PIN' : 'Sin PIN'}</span>
+            </div>
+          </div>
+          ${isActive ? '<span class="text-[10px] font-black text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">Activa</span>' : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function openRegisterFromModal() {
+      closeModal('user-modal');
+      showAuthScreen();
+      switchAuthTab('register');
+    }
+
+    // ==========================================
+    // AJUSTES, ÁREAS Y HÁBITOS
+    // ==========================================
+    function openSettingsModal() {
+      renderSettingsAreas();
+      renderSettingsHabits();
+      openModal('settings-modal');
+    }
+
+    function renderSettingsAreas() {
+      const container = document.getElementById('settings-areas-list');
+      container.innerHTML = '';
+
+      store.areas.forEach((area, index) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-base p-1 bg-white rounded border border-stone-200">${area.emoji}</span>
+            <span class="font-bold text-stone-800">${area.name}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="editAreaModal(${index})" class="text-stone-500 hover:text-stone-800 font-bold p-1">✎</button>
+            <button onclick="deleteArea(${index})" class="text-stone-300 hover:text-red-500 font-bold p-1">×</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderSettingsHabits() {
+      const container = document.getElementById('settings-habits-list');
+      container.innerHTML = '';
+
+      store.habitsConfig.forEach((habit, index) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-base p-1 bg-white rounded border border-stone-200">${habit.emoji}</span>
+            <span class="font-bold text-stone-800">${habit.name}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="editHabitModal(${index})" class="text-stone-500 hover:text-stone-800 font-bold p-1">✎</button>
+            <button onclick="deleteHabitFromSettings(${index})" class="text-stone-300 hover:text-red-500 font-bold p-1">×</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // Modal para Crear/Editar Área
+    const AREA_EMOJIS = ['💼', '⚽', '🎵', '🏠', '🐭', '🌻', '📚', '🧘‍♀️', '🎨', '✨', '🍋', '🌿'];
+    function initAreaEmojiChips(selected) {
+      const container = document.getElementById('area-emoji-chips');
+      container.innerHTML = '';
+      AREA_EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors ${em === selected ? 'bg-amber-200/80 border border-amber-300' : ''}`;
+        btn.innerText = em;
+        btn.onclick = () => {
+          document.getElementById('area-selected-emoji').value = em;
+          Array.from(container.children).forEach(c => c.className = 'p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors');
+          btn.className = 'p-1.5 rounded-lg text-center bg-amber-200/80 border border-amber-300';
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function openAddAreaModal() {
+      document.getElementById('area-modal-title').innerText = 'Nueva Área';
+      document.getElementById('area-edit-index').value = '-1';
+      document.getElementById('area-input-name').value = '';
+      document.getElementById('area-selected-emoji').value = '📌';
+      initAreaEmojiChips('📌');
+      openModal('area-modal');
+    }
+
+    function editAreaModal(index) {
+      const area = store.areas[index];
+      if (!area) return;
+      document.getElementById('area-modal-title').innerText = 'Editar Área';
+      document.getElementById('area-edit-index').value = index;
+      document.getElementById('area-input-name').value = area.name;
+      document.getElementById('area-selected-emoji').value = area.emoji;
+      initAreaEmojiChips(area.emoji);
+      openModal('area-modal');
+    }
+
+    function saveAreaFromModal() {
+      const idx = parseInt(document.getElementById('area-edit-index').value, 10);
+      const name = document.getElementById('area-input-name').value.trim();
+      const emoji = document.getElementById('area-selected-emoji').value || '📌';
+
+      if (!name) {
+        showToast('Escribe el nombre del área', '⚠️');
+        return;
+      }
+
+      if (idx >= 0 && store.areas[idx]) {
+        store.areas[idx].name = name;
+        store.areas[idx].emoji = emoji;
+      } else {
+        const pal = [
+          { bg: '#EFF6FF', border: '#BFDBFE' },
+          { bg: '#FDF2F8', border: '#FBCFE8' },
+          { bg: '#F5F3FF', border: '#DDD6FE' },
+          { bg: '#ECFDF5', border: '#A7F3D0' }
+        ][store.areas.length % 4];
+
+        store.areas.push({
+          id: 'area_' + Date.now(),
+          name,
+          emoji,
+          bg: pal.bg,
+          border: pal.border
+        });
+      }
+
+      saveStore();
+      closeModal('area-modal');
+      renderSettingsAreas();
+      showToast('Área guardada', emoji);
+    }
+
+    function deleteArea(index) {
+      if (store.areas.length <= 1) {
+        showToast('Debes mantener al menos una área activa', '⚠️');
+        return;
+      }
+      if (confirm(`¿Eliminar el área "${store.areas[index].name}"?`)) {
+        store.areas.splice(index, 1);
+        saveStore();
+        renderSettingsAreas();
+        showToast('Área eliminada', '🗑️');
+      }
+    }
+
+    // Modal para Crear/Editar Hábito
+    const HABIT_EMOJIS = ['💊', '📖', '💧', '🏃‍♀️', '🧘‍♀️', '⭐', '☕', '🛌', '🥗', '🎯', '🥑', '✨'];
+    function initHabitEmojiChips(selected) {
+      const container = document.getElementById('habit-emoji-chips');
+      container.innerHTML = '';
+      HABIT_EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors ${em === selected ? 'bg-amber-200/80 border border-amber-300' : ''}`;
+        btn.innerText = em;
+        btn.onclick = () => {
+          document.getElementById('habit-selected-emoji').value = em;
+          Array.from(container.children).forEach(c => c.className = 'p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors');
+          btn.className = 'p-1.5 rounded-lg text-center bg-amber-200/80 border border-amber-300';
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function openAddHabitModal() {
+      document.getElementById('habit-modal-title').innerText = 'Nuevo Hábito';
+      document.getElementById('habit-edit-index').value = '-1';
+      document.getElementById('habit-input-name').value = '';
+      document.getElementById('habit-selected-emoji').value = '⭐';
+      initHabitEmojiChips('⭐');
+      openModal('habit-modal');
+    }
+
+    function editHabitModal(index) {
+      const habit = store.habitsConfig[index];
+      if (!habit) return;
+      document.getElementById('habit-modal-title').innerText = 'Editar Hábito';
+      document.getElementById('habit-edit-index').value = index;
+      document.getElementById('habit-input-name').value = habit.name;
+      document.getElementById('habit-selected-emoji').value = habit.emoji;
+      initHabitEmojiChips(habit.emoji);
+      openModal('habit-modal');
+    }
+
+    function saveHabitFromModal() {
+      const idx = parseInt(document.getElementById('habit-edit-index').value, 10);
+      const name = document.getElementById('habit-input-name').value.trim();
+      const emoji = document.getElementById('habit-selected-emoji').value || '⭐';
+
+      if (!name) {
+        showToast('Escribe el nombre del hábito', '⚠️');
+        return;
+      }
+
+      if (idx >= 0 && store.habitsConfig[idx]) {
+        store.habitsConfig[idx].name = name;
+        store.habitsConfig[idx].emoji = emoji;
+      } else {
+        store.habitsConfig.push({
+          id: 'h_' + Date.now(),
+          name,
+          emoji,
+          color: '#2A9D8F'
+        });
+      }
+
+      saveStore();
+      closeModal('habit-modal');
+      renderSettingsHabits();
+      showToast('Hábito guardado', emoji);
+    }
+
+    function deleteHabitFromSettings(index) {
+      if (confirm(`¿Eliminar el hábito "${store.habitsConfig[index].name}"?`)) {
+        store.habitsConfig.splice(index, 1);
+        saveStore();
+        renderSettingsHabits();
+        showToast('Hábito eliminado', '🗑️');
+      }
+    }
+
+    // ==========================================
+    // SUPABASE NUBE SYNC
+    // ==========================================
+    function saveSupabaseConfig() {
+      const url = document.getElementById('supabase-url').value.trim();
+      const key = document.getElementById('supabase-key').value.trim();
+      localStorage.setItem('arantxa_app_supabase_url', url);
+      localStorage.setItem('arantxa_app_supabase_key', key);
+      showToast('Configuración de Supabase guardada', '☁️');
+      syncToSupabaseIfConfigured();
+    }
+
+    function syncToSupabaseIfConfigured() {
+      const url = localStorage.getItem('arantxa_app_supabase_url');
+      const key = localStorage.getItem('arantxa_app_supabase_key');
+      if (url && key) {
+        fetch(`${url}/rest/v1/app_storage`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': key,
+            'Authorization': `Bearer ${key}`,
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({
+            user_id: currentUserId,
+            data: store,
+            updated_at: new Date().toISOString()
+          })
+        }).catch(err => console.warn('Cloud sync error:', err));
+      }
+    }
+
+    function resetDataPrompt() {
+      if (confirm('¿Restablecer todo al mapa original de Arantxa?')) {
+        store = JSON.parse(JSON.stringify(ARANTXA_INITIAL_STORE));
+        currentMonday = new Date(2026, 10, 23);
+        saveStore();
+        closeModal('settings-modal');
+        showToast('Restablecido al mapa original', '🌻');
+      }
+    }
+
+    // ==========================================
+    // EXPORTACIÓN A CALENDARIO (.ICS) Y BACKUP
+    // ==========================================
+    function exportToCalendarICS() {
+      const weekData = getCurrentWeekData();
+      const datedTasks = weekData.tasks.filter(t => t.date && t.date !== 'none');
+      if (datedTasks.length === 0) {
+        showToast('No hay tareas con fecha en esta semana', 'ℹ️');
+        return;
+      }
+
+      const user = accounts[currentUserId] || { name: 'Arantxa' };
+      let ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Enfoque Semanal//ES',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        `X-WR-CALNAME:Semana de ${user.name}`
+      ];
+
+      datedTasks.forEach(task => {
+        const cleanDate = task.date.replace(/-/g, '');
+        const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+
+        ics.push('BEGIN:VEVENT');
+        ics.push(`UID:${task.id}@enfoque.app`);
+        ics.push(`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`);
+        ics.push(`DTSTART;VALUE=DATE:${cleanDate}`);
+        ics.push(`SUMMARY:${area.emoji} ${task.text}`);
+        ics.push(`DESCRIPTION:${task.note || ''}`);
+        ics.push('END:VEVENT');
+      });
+
+      ics.push('END:VCALENDAR');
+
+      const blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `semana_${formatISODate(currentMonday)}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Calendario .ics exportado', '📅');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `semana_${currentUserId}_backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad guardada', '💾');
+    }
+
+    // ==========================================
+    // TOAST NOTIFICATIONS & MODALS
+    // ==========================================
+    let toastTimeout = null;
+    function showToast(text, icon = '✨') {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-icon').innerText = icon;
+      document.getElementById('toast-text').innerText = text;
+
+      toast.classList.remove('toast-hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('toast-hidden');
+      }, 2500);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function updateMetrics() {
+      const weekData = getCurrentWeekData();
+      const total = weekData.tasks.length;
+      const done = weekData.tasks.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('header-progress-text').innerText = `${done}/${total} hechas`;
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderAll() {
+      renderWeekHeader();
+      renderHabits();
+      renderAreasView();
+      renderWeekView();
+      if (activeView === 'recap') {
+        renderRecapView();
+      }
+      updateMetrics();
+    }
+
+    // Inicialización al cargar la página
+    renderAll();
+  </script>
+</body>
+</html>
