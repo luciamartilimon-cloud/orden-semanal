@@ -15,7 +15,7 @@
   <meta name="application-name" content="Semana de Arantxa">
   <meta name="theme-color" content="#FAF7F2">
 
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap');
 
@@ -618,8 +618,9 @@
     const SESSION_KEY = 'arantxa_app_session_v2';
 
     let accounts = loadAccounts();
-    let currentUserId = localStorage.getItem(SESSION_KEY) || 'arantxa';
-    let isUserLoggedIn = true;
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    let currentUserId = savedSession || 'arantxa';
+    let isUserLoggedIn = !!savedSession;
 
     function loadAccounts() {
       try {
@@ -1554,16 +1555,14 @@
       const task = weekData.tasks.find(t => t.id === id);
       if (!task) return;
 
-      let menu = 'Elige el día para esta tarea:
-';
+            let menuLines = ['Elige el día para esta tarea:'];
       DAY_NAMES.forEach((name, i) => {
         const d = addDays(currentMonday, i);
-        menu += `${i+1}. ${name} (${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0,3)})
-`;
+        menuLines.push((i + 1) + '. ' + name + ' (' + d.getDate() + ' ' + MONTH_NAMES[d.getMonth()].slice(0,3) + ')');
       });
-      menu += '8. Sin fecha específica (Backlog)
-';
-      menu += '9. Mandar a la nube ☁️ (Largo plazo)';
+      menuLines.push('8. Sin fecha específica (Backlog)');
+      menuLines.push('9. Mandar a la nube ☁️ (Largo plazo)');
+      const menu = menuLines.join(String.fromCharCode(10));
 
       const choice = prompt(menu, '1');
       if (!choice) return;
@@ -2145,6 +2144,10 @@
 
     // Inicialización al cargar la página
     renderAll();
+    if (!savedSession) {
+      showAuthScreen();
+      switchAuthTab('register');
+    }
   </script>
 </body>
 </html>
