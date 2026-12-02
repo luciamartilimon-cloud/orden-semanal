@@ -11,8 +11,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=2">
   <link rel="manifest" href="/manifest.json?v=2">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Enfoque 🐜">
   <meta name="application-name" content="Semana de Enfoque">
@@ -117,29 +117,32 @@
 <body class="p-3 sm:p-5 max-w-lg mx-auto min-h-screen flex flex-col justify-between">
 
   <!-- ========================================== -->
-  <!-- 1. CABECERA LIMPIA + PERFIL DE USUARIO     -->
+  <!-- 1. CABECERA LIMPIA + PERFIL + ESTADO SYNC  -->
   <!-- ========================================== -->
   <header class="bg-white rounded-2xl p-3.5 card-border mb-2.5">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <button onclick="openProfileModal()" class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shadow-2xs hover:scale-105 active:scale-95 transition-transform" title="Mi perfil">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="openProfileModal()" class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shadow-2xs hover:scale-105 active:scale-95 transition-transform shrink-0" title="Mi perfil">
           <span id="user-header-emoji">🌱</span>
         </button>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5 cursor-pointer" onclick="openProfileModal()">
-            <h1 class="text-base font-extrabold text-[#1F1D1B] tracking-tight leading-none" id="user-header-title">Mi Semana</h1>
-            <span class="text-[10px] text-stone-400 font-bold">▾</span>
+            <h1 class="text-base font-extrabold text-[#1F1D1B] tracking-tight leading-none truncate" id="user-header-title">Mi Semana</h1>
+            <span class="text-[10px] text-stone-400 font-bold shrink-0">▾</span>
           </div>
-          <div class="flex items-center gap-2 mt-1">
+          <div class="flex items-center gap-1.5 mt-1 flex-wrap">
             <span id="header-progress-text" class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.2 rounded-full">0/0 hechas</span>
-            <div class="w-16 bg-stone-100 h-1.5 rounded-full overflow-hidden border border-stone-200">
+            <div class="w-14 bg-stone-100 h-1.5 rounded-full overflow-hidden border border-stone-200">
               <div id="header-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
+            <button id="sync-status-pill" onclick="retryPendingSync(true)" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 transition-colors" title="Estado de sincronización con Supabase">
+              ✓ Nube
+            </button>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
         <!-- Botón Cajón en la Nube (Metas a largo plazo) -->
         <button onclick="openCloudModal()" class="h-9 px-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 active:scale-95 flex items-center gap-1 text-xs font-bold transition-all shadow-2xs" title="Metas en la nube">
           <span>☁️</span>
@@ -243,7 +246,6 @@
 
   <!-- ========================================== -->
   <!-- PANTALLA COMPLETA DE AUTENTICACIÓN REAL    -->
-  <!-- (Aparece si no hay usuario autenticado)    -->
   <!-- ========================================== -->
   <div id="auth-screen-overlay" class="fixed inset-0 bg-[#FAF7F2] z-50 hidden flex-col items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 card-border space-y-4 shadow-xl my-auto">
@@ -269,14 +271,12 @@
       <form id="auth-form-register" onsubmit="handleRealRegister(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-stone-600 mb-1">Nombre o Apodo *</label>
-          <input type="text" id="reg-name" required placeholder="Ej: Arantxa, Lucía, Carlos" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-amber-500">
+          <input type="text" id="reg-name" required placeholder="Ej: Lucía, Sofía, Carlos" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:outline-none focus:border-amber-500">
         </div>
 
         <div>
           <label class="block text-xs font-bold text-stone-600 mb-1">Elige tu Emoticono</label>
-          <div class="grid grid-cols-6 gap-1.5 text-xl p-1 bg-stone-50 rounded-xl border border-stone-200/80" id="reg-emoji-grid">
-            <!-- Rellenado por script con emojis seleccionables -->
-          </div>
+          <div class="grid grid-cols-7 gap-1 text-xl p-1 bg-stone-50 rounded-xl border border-stone-200/80" id="reg-emoji-grid"></div>
           <input type="hidden" id="reg-selected-emoji" value="🌻">
         </div>
 
@@ -342,9 +342,13 @@
 
       <div class="space-y-2 text-xs">
         <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 flex items-center justify-between">
-          <span class="font-bold text-stone-600">Base de Datos:</span>
-          <span id="profile-sync-badge" class="font-extrabold text-[10px] text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Supabase Conectado</span>
+          <span class="font-bold text-stone-600">Estado de la Nube:</span>
+          <span id="profile-sync-badge" class="font-extrabold text-[10px] text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Conectado</span>
         </div>
+
+        <button onclick="retryPendingSync(true)" class="w-full py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 rounded-xl font-bold flex items-center justify-center gap-1.5">
+          <span>↻ Sincronizar ahora con Supabase</span>
+        </button>
 
         <button onclick="promptEditProfileName()" class="w-full py-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 rounded-xl font-bold flex items-center justify-center gap-1.5">
           <span>✎ Cambiar nombre o avatar</span>
@@ -382,7 +386,7 @@
       </div>
       <div>
         <label class="block font-bold text-stone-600 mb-0.5">Anon Public Key</label>
-        <input type="password" id="setup-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsIn..." class="w-full p-2 rounded-xl border border-stone-200 text-stone-800 font-mono text-[11px]">
+        <input type="password" id="setup-supabase-key" placeholder="sb_publishable_..." class="w-full p-2 rounded-xl border border-stone-200 text-stone-800 font-mono text-[11px]">
       </div>
       <div class="pt-2 flex justify-end gap-2 border-t border-stone-100">
         <button onclick="closeModal('supabase-modal')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold">Cancelar</button>
@@ -400,19 +404,22 @@
         <div class="flex items-center gap-2">
           <span class="text-xl">☁️</span>
           <div>
-            <h3 class="font-extrabold text-stone-800 text-sm">En la Nube · Metas a Largo Plazo</h3>
-            <p class="text-[10px] text-stone-500">Ideas y objetivos futuros sin saturar el día a día</p>
+            <h3 class="font-extrabold text-stone-800 text-sm">Cajón en la Nube · Sin Fecha</h3>
+            <p class="text-[10px] text-stone-500">Viven en todas las semanas hasta que les pongas fecha</p>
           </div>
         </div>
         <button onclick="closeModal('cloud-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
       </div>
 
       <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-100 space-y-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Añadir idea o meta a futuro</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Añadir idea o meta al cajón</span>
         <input type="text" id="cloud-input-text" placeholder="Ej: Explorar máster / viaje de verano" class="w-full p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
-        <input type="text" id="cloud-input-note" placeholder="Notas o detalle (opcional)" class="w-full p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="cloud-input-area" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500"></select>
+          <input type="text" id="cloud-input-note" placeholder="Nota (opcional)" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+        </div>
         <button onclick="handleAddCloudTaskDirect()" class="w-full py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
-          + Subir a la nube
+          + Guardar en la nube
         </button>
       </div>
 
@@ -463,7 +470,7 @@
         <!-- Opción para mandar a la nube a largo plazo -->
         <label class="flex items-center gap-2 p-2 rounded-xl bg-sky-50 border border-sky-100 cursor-pointer">
           <input type="checkbox" id="task-edit-is-cloud" class="rounded text-sky-600 focus:ring-0 w-4 h-4">
-          <span class="font-bold text-sky-900 text-[11px]">Guardar en la nube ☁️ (A largo plazo)</span>
+          <span class="font-bold text-sky-900 text-[11px]">Guardar en la nube ☁️ (Sin fecha, visible siempre)</span>
         </label>
 
         <div class="flex items-center justify-between pt-2 border-t border-stone-100">
@@ -484,7 +491,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- MODAL: AJUSTES (ÁREAS, HÁBITOS, SYNC)      -->
+  <!-- MODAL: AJUSTES (ÁREAS, HÁBITOS, ARCHIVADOS)-->
   <!-- ========================================== -->
   <div id="settings-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -505,20 +512,27 @@
         <div id="settings-areas-list" class="space-y-1.5 text-xs"></div>
       </div>
 
-      <!-- Sección: Gestión de Hábitos -->
+      <!-- Sección: Gestión de Hábitos Activos -->
       <div class="space-y-2 pt-3 border-t border-stone-100">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Tus Hábitos</span>
+          <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Hábitos Activos</span>
           <button onclick="openAddHabitModal()" class="text-xs font-bold text-amber-700 hover:underline">+ Añadir hábito</button>
         </div>
+        <p class="text-[10px] text-stone-400">Archivar un hábito termina su racha hoy pero conserva todo su historial en semanas pasadas.</p>
         <div id="settings-habits-list" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- Sección: Hábitos Archivados -->
+      <div id="settings-archived-habits-section" class="space-y-2 pt-3 border-t border-stone-100 hidden">
+        <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Hábitos Archivados</span>
+        <div id="settings-archived-habits-list" class="space-y-1.5 text-xs"></div>
       </div>
 
       <!-- Sección: Nube & Supabase -->
       <div class="space-y-2 pt-3 border-t border-stone-100">
         <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Base de Datos Supabase</span>
         <button onclick="openSupabaseSetupModal()" class="w-full py-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-          <span>⚙️ Cambiar credenciales de Supabase</span>
+          <span>⚙️ Credenciales de Supabase</span>
         </button>
       </div>
 
@@ -539,7 +553,7 @@
         <h3 id="area-modal-title" class="font-extrabold text-stone-800 text-sm">Nueva Área</h3>
         <button onclick="closeModal('area-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
       </div>
-      <input type="hidden" id="area-edit-index" value="-1">
+      <input type="hidden" id="area-edit-id" value="">
       <div>
         <label class="block font-bold text-stone-600 mb-1">Nombre del área *</label>
         <input type="text" id="area-input-name" placeholder="Ej: Creatividad, Estudio..." class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800">
@@ -548,6 +562,12 @@
         <label class="block font-bold text-stone-600 mb-1">Emoticono</label>
         <div class="grid grid-cols-6 gap-1 text-lg p-1 bg-stone-50 rounded-xl border border-stone-200" id="area-emoji-chips"></div>
         <input type="hidden" id="area-selected-emoji" value="📌">
+      </div>
+      <div>
+        <label class="block font-bold text-stone-600 mb-1">Color de tarjeta</label>
+        <div class="grid grid-cols-6 gap-1.5" id="area-color-chips"></div>
+        <input type="hidden" id="area-selected-bg" value="#EFF6FF">
+        <input type="hidden" id="area-selected-border" value="#BFDBFE">
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
         <button type="button" onclick="closeModal('area-modal')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold">Cancelar</button>
@@ -565,7 +585,7 @@
         <h3 id="habit-modal-title" class="font-extrabold text-stone-800 text-sm">Nuevo Hábito</h3>
         <button onclick="closeModal('habit-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
       </div>
-      <input type="hidden" id="habit-edit-index" value="-1">
+      <input type="hidden" id="habit-edit-id" value="">
       <div>
         <label class="block font-bold text-stone-600 mb-1">Nombre del hábito *</label>
         <input type="text" id="habit-input-name" placeholder="Ej: Meditación, Agua, Pasos..." class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800">
@@ -591,13 +611,36 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- JAVASCRIPT: SUPABASE AUTH & APP STATE      -->
+  <!-- JAVASCRIPT: ARQUITECTURA RELACIONAL Y SYNC -->
   <!-- ========================================== -->
   <script>
-    // Fechas y Días
+    // ==========================================
+    // 1. UTILIDADES DE FECHA, UUID Y SEGURIDAD
+    // ==========================================
     const DAY_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
     const DAY_INITIALS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
     const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    function generateUUID() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function formatISODate(d) {
       const year = d.getFullYear();
@@ -616,40 +659,175 @@
       const date = new Date(d);
       const day = date.getDay();
       const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-      return new Date(date.setDate(diff));
+      date.setDate(diff);
+      date.setHours(0, 0, 0, 0);
+      return date;
     }
 
     let currentMonday = getMondayOfDate(new Date());
     let recapMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
     // ==========================================
-    // SUPABASE CLIENT & AUTH
+    // 2. ESTADO RELACIONAL NORMALIZADO
     // ==========================================
     let supabaseClient = null;
     let currentUser = null; // { id, email, name, emoji }
+    let isHydratingUser = false;
+    let lastSyncError = null;
 
-    // Plantilla inicial limpia para cualquier usuario nuevo
-    function getCleanInitialStore() {
-      return {
-        areas: [
-          { id: 'area_trabajo', name: 'Trabajo / Proyectos', emoji: '💼', bg: '#EFF6FF', border: '#BFDBFE' },
-          { id: 'area_salud', name: 'Salud & Deporte', emoji: '🏃‍♀️', bg: '#F0FDF4', border: '#BBF7D0' },
-          { id: 'area_hogar', name: 'Hogar & Vida', emoji: '🏠', bg: '#FEFCE8', border: '#FEF08A' },
-          { id: 'area_disfrute', name: 'Disfrute & Ocio', emoji: '🎵', bg: '#FFF7ED', border: '#FED7AA' }
-        ],
-        habitsConfig: [
-          { id: 'h_1', name: 'Hábito diario', emoji: '⭐', color: '#2A9D8F' },
-          { id: 'h_2', name: 'Lectura o calma', emoji: '📖', color: '#F4A261' }
-        ],
-        cloudTasks: [],
-        weeks: {}
-      };
+    // Estado en memoria (espejo exacto de las tablas de Supabase)
+    let appState = {
+      areas: [],       // { id, user_id, name, emoji, bg_color, border_color, sort_order }
+      habits: [],      // { id, user_id, name, emoji, color, start_date, archived_at }
+      habitLogs: {},   // key `${habit_id}__${log_date}` -> { id, user_id, habit_id, log_date, completed }
+      tasks: []        // { id, user_id, area_id, title, note, scheduled_date, is_cloud, done, completed_at, created_at }
+    };
+
+    function getLocalStateKey(uid) { return `enfoque_v3_state_${uid}`; }
+    function getLocalProfileKey(uid) { return `enfoque_v3_profile_${uid}`; }
+    function getLocalQueueKey(uid) { return `enfoque_v3_queue_${uid}`; }
+
+    function saveLocalCache() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(getLocalProfileKey(currentUser.id), JSON.stringify(currentUser));
+        localStorage.setItem(getLocalStateKey(currentUser.id), JSON.stringify(appState));
+        localStorage.setItem('enfoque_v3_last_uid', currentUser.id);
+      } catch (e) {
+        console.warn('Error guardando caché local:', e);
+      }
     }
 
-    let store = getCleanInitialStore();
+    function loadLocalCache(uid) {
+      try {
+        const pRaw = localStorage.getItem(getLocalProfileKey(uid));
+        const sRaw = localStorage.getItem(getLocalStateKey(uid));
+        if (pRaw && sRaw) {
+          currentUser = JSON.parse(pRaw);
+          appState = JSON.parse(sRaw);
+          if (!appState.areas) appState.areas = [];
+          if (!appState.habits) appState.habits = [];
+          if (!appState.habitLogs) appState.habitLogs = {};
+          if (!appState.tasks) appState.tasks = [];
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
 
+    // Cola de sincronización offline-first para no perder ningún cambio jamás
+    function getPendingQueue() {
+      if (!currentUser) return [];
+      try {
+        return JSON.parse(localStorage.getItem(getLocalQueueKey(currentUser.id)) || '[]');
+      } catch (e) { return []; }
+    }
+
+    function setPendingQueue(q) {
+      if (!currentUser) return;
+      localStorage.setItem(getLocalQueueKey(currentUser.id), JSON.stringify(q));
+      updateSyncBadge();
+    }
+
+    function enqueueOp(op) {
+      const q = getPendingQueue();
+      // Deduplicar upsert del mismo registro para mantener la cola limpia
+      const filtered = q.filter(item => !(item.table === op.table && item.action === op.action && item.key === op.key));
+      filtered.push(op);
+      setPendingQueue(filtered);
+    }
+
+    function updateSyncBadge(statusOverride) {
+      const pill = document.getElementById('sync-status-pill');
+      const modalBadge = document.getElementById('profile-sync-badge');
+      const q = getPendingQueue();
+
+      if (statusOverride === 'syncing') {
+        pill.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70';
+        pill.innerText = '↻ Guardando...';
+        return;
+      }
+
+      if (q.length > 0 || lastSyncError) {
+        pill.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-50 text-red-700 border border-red-200';
+        pill.innerText = q.length > 0 ? `⚠️ Pendiente (${q.length})` : '⚠️ Error nube';
+        if (modalBadge) {
+          modalBadge.className = 'font-extrabold text-[10px] text-red-700 bg-red-100 px-2 py-0.5 rounded-full';
+          modalBadge.innerText = lastSyncError ? 'Error al sincronizar' : `${q.length} cambios locales`;
+        }
+      } else {
+        pill.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+        pill.innerText = '✓ Nube';
+        if (modalBadge) {
+          modalBadge.className = 'font-extrabold text-[10px] text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full';
+          modalBadge.innerText = 'Sincronizado ✓';
+        }
+      }
+    }
+
+    async function executeSupabaseOp(op) {
+      if (!supabaseClient || !currentUser) return { error: new Error('Sin cliente Supabase') };
+      if (op.action === 'upsert') {
+        if (op.table === 'habit_logs') {
+          return await supabaseClient.from('habit_logs').upsert(op.payload, { onConflict: 'habit_id,log_date' });
+        }
+        return await supabaseClient.from(op.table).upsert(op.payload);
+      } else if (op.action === 'delete') {
+        return await supabaseClient.from(op.table).delete().eq('id', op.key).eq(op.table === 'profiles' ? 'id' : 'user_id', currentUser.id);
+      }
+      return { error: null };
+    }
+
+    async function syncOpNow(op) {
+      saveLocalCache();
+      renderAll();
+      enqueueOp(op);
+      await retryPendingSync(false);
+    }
+
+    async function retryPendingSync(manualTrigger = false) {
+      if (!supabaseClient || !currentUser) return;
+      const q = getPendingQueue();
+      if (q.length === 0) {
+        lastSyncError = null;
+        updateSyncBadge();
+        if (manualTrigger) showToast('Todo está sincronizado en Supabase', '✓');
+        return;
+      }
+
+      updateSyncBadge('syncing');
+      const remaining = [];
+      let encounteredError = null;
+
+      for (const op of q) {
+        try {
+          const { error } = await executeSupabaseOp(op);
+          if (error) {
+            encounteredError = error.message || JSON.stringify(error);
+            remaining.push(op);
+          }
+        } catch (err) {
+          encounteredError = err.message;
+          remaining.push(op);
+        }
+      }
+
+      lastSyncError = encounteredError;
+      setPendingQueue(remaining);
+
+      if (encounteredError && manualTrigger) {
+        alert('No se pudo guardar en Supabase: ' + encounteredError + '\n\nAsegúrate de haber ejecutado el SQL de las tablas en tu proyecto Supabase.');
+      } else if (!encounteredError && manualTrigger) {
+        showToast('¡Cambios guardados en Supabase!', '☁️');
+      }
+    }
+
+    window.addEventListener('online', () => retryPendingSync(false));
+
+    // ==========================================
+    // 3. INICIALIZACIÓN DE SUPABASE Y SESIÓN
+    // ==========================================
     function initSupabase() {
-      // 1. Obtener credenciales desde supabase-config.js o localStorage
       let url = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url && SUPABASE_CONFIG.url !== 'TU_SUPABASE_URL') ? SUPABASE_CONFIG.url : 'https://qheurxahxbzcrpexqrqt.supabase.co';
       let key = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.anonKey && SUPABASE_CONFIG.anonKey !== 'TU_SUPABASE_ANON_KEY') ? SUPABASE_CONFIG.anonKey : 'sb_publishable_BqGzJWIVBNXcri3hdxtZgg_kDreyqqq';
 
@@ -691,108 +869,178 @@
     function saveSupabaseCredentialsFromModal() {
       const url = document.getElementById('setup-supabase-url').value.trim();
       const key = document.getElementById('setup-supabase-key').value.trim();
-
       if (!url || !key) {
         showToast('Debes ingresar la URL y la Anon Key', '⚠️');
         return;
       }
-
       localStorage.setItem('app_supabase_url', url);
       localStorage.setItem('app_supabase_key', key);
       closeModal('supabase-modal');
-
       if (initSupabase()) {
         showToast('Supabase conectado', '⚡');
         checkSession();
-      } else {
-        showToast('Credenciales no válidas', '❌');
       }
     }
 
-    // ==========================================
-    // REVISIÓN DE SESIÓN Y PERSISTENCIA PERMANENTE
-    // ==========================================
     async function checkSession() {
-      // 1. Cargar caché local inmediato si existe para experiencia nativa sin parpadeo
-      try {
-        const cachedUser = localStorage.getItem('enfoque_cached_user');
-        const cachedStore = localStorage.getItem('enfoque_cached_store');
-        if (cachedUser && cachedStore) {
-          currentUser = JSON.parse(cachedUser);
-          store = JSON.parse(cachedStore);
-          hideAuthScreen();
-          renderAll();
-        }
-      } catch (e) {}
-
-      if (!supabaseClient) {
-        if (!initSupabase()) {
-          showAuthScreen();
-          return;
-        }
+      // 1. Pintar inmediatamente desde caché local si existe
+      const lastUid = localStorage.getItem('enfoque_v3_last_uid');
+      if (lastUid && loadLocalCache(lastUid)) {
+        hideAuthScreen();
+        renderAll();
+        updateSyncBadge();
       }
 
-      // Escuchar cambios de autenticación (Login, Logout, Renovación de Token)
+      if (!supabaseClient && !initSupabase()) {
+        showAuthScreen();
+        return;
+      }
+
       supabaseClient.auth.onAuthStateChange(async (event, session) => {
-        if (session && session.user) {
-          await loadUserData(session.user);
-        } else if (event === 'SIGNED_OUT') {
+        if (event === 'SIGNED_OUT') {
+          const prevUid = currentUser ? currentUser.id : lastUid;
+          if (prevUid) {
+            localStorage.removeItem(getLocalProfileKey(prevUid));
+            localStorage.removeItem(getLocalStateKey(prevUid));
+            localStorage.removeItem(getLocalQueueKey(prevUid));
+          }
+          localStorage.removeItem('enfoque_v3_last_uid');
           currentUser = null;
-          store = getCleanInitialStore();
-          localStorage.removeItem('enfoque_cached_user');
-          localStorage.removeItem('enfoque_cached_store');
+          appState = { areas: [], habits: [], habitLogs: {}, tasks: [] };
           showAuthScreen();
+        } else if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session && session.user) {
+          await hydrateFromSupabase(session.user);
         }
       });
 
-      // Obtener sesión activa de localStorage
-      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      const { data: { session } } = await supabaseClient.auth.getSession();
       if (session && session.user) {
-        await loadUserData(session.user);
+        await hydrateFromSupabase(session.user);
       } else if (!currentUser) {
         showAuthScreen();
       }
     }
 
-    async function loadUserData(authObj) {
-      currentUser = {
-        id: authObj.id,
-        email: authObj.email,
-        name: authObj.user_metadata?.name || authObj.email.split('@')[0],
-        emoji: authObj.user_metadata?.emoji || '🌱'
-      };
+    // ==========================================
+    // 4. HIDRATACIÓN SEGURA DESDE SUPABASE
+    // ==========================================
+    async function hydrateFromSupabase(authUser) {
+      if (isHydratingUser) return;
+      isHydratingUser = true;
 
-      // Consultar tabla user_data
-      const { data, error } = await supabaseClient
-        .from('user_data')
-        .select('*')
-        .eq('id', currentUser.id)
-        .single();
+      try {
+        // Cargar caché de este usuario mientras se sincroniza
+        const hadLocal = loadLocalCache(authUser.id);
+        if (!currentUser) {
+          currentUser = {
+            id: authUser.id,
+            email: authUser.email,
+            name: authUser.user_metadata?.name || authUser.email.split('@')[0],
+            emoji: authUser.user_metadata?.emoji || '🌱'
+          };
+        }
 
-      if (data && data.data && data.data.areas) {
-        store = data.data;
-        if (data.name) currentUser.name = data.name;
-        if (data.emoji) currentUser.emoji = data.emoji;
-      } else {
-        // Primera vez del usuario: crear su registro en user_data
-        store = getCleanInitialStore();
-        await supabaseClient.from('user_data').upsert({
-          id: currentUser.id,
-          email: currentUser.email,
-          name: currentUser.name,
-          emoji: currentUser.emoji,
-          data: store,
-          updated_at: new Date().toISOString()
-        });
+        // Primero enviar cualquier cambio local pendiente para NO perder nada
+        if (getPendingQueue().length > 0) {
+          await retryPendingSync(false);
+        }
+
+        // Consultar perfil y tablas relacionales en paralelo
+        const [profRes, areasRes, habitsRes, logsRes, tasksRes] = await Promise.all([
+          supabaseClient.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
+          supabaseClient.from('areas').select('*').eq('user_id', authUser.id).order('sort_order', { ascending: true }),
+          supabaseClient.from('habits').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true }),
+          supabaseClient.from('habit_logs').select('*').eq('user_id', authUser.id),
+          supabaseClient.from('tasks').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true })
+        ]);
+
+        // Si hubo error de red o tabla inexistente, NO sobrescribir datos locales
+        const anyError = profRes.error || areasRes.error || habitsRes.error || logsRes.error || tasksRes.error;
+        if (anyError) {
+          console.error('Error leyendo de Supabase:', anyError);
+          lastSyncError = anyError.message || 'Error leyendo tablas';
+          updateSyncBadge();
+          if (!hadLocal && appState.areas.length === 0) {
+            await seedDefaultUserDataLocalOnly();
+          }
+          hideAuthScreen();
+          renderAll();
+          return;
+        }
+
+        lastSyncError = null;
+
+        // Si el perfil no existe aún en 'profiles', crearlo y sembrar áreas/hábitos iniciales
+        if (!profRes.data) {
+          await supabaseClient.from('profiles').upsert({
+            id: currentUser.id,
+            email: currentUser.email,
+            name: currentUser.name,
+            emoji: currentUser.emoji,
+            updated_at: new Date().toISOString()
+          });
+        } else {
+          currentUser.name = profRes.data.name || currentUser.name;
+          currentUser.emoji = profRes.data.emoji || currentUser.emoji;
+        }
+
+        // Si no tiene áreas en la BD nueva, sembrar áreas y hábitos iniciales (o migrar de user_data si existía)
+        if (areasRes.data.length === 0 && habitsRes.data.length === 0 && tasksRes.data.length === 0) {
+          await seedInitialRelationalData();
+        } else {
+          // Hidratar estado limpio desde Supabase (sólo si no quedan ops pendientes en cola)
+          if (getPendingQueue().length === 0) {
+            appState.areas = areasRes.data || [];
+            appState.habits = habitsRes.data || [];
+            appState.habitLogs = {};
+            (logsRes.data || []).forEach(l => {
+              appState.habitLogs[`${l.habit_id}__${l.log_date}`] = l;
+            });
+            appState.tasks = tasksRes.data || [];
+          }
+        }
+
+        saveLocalCache();
+        updateSyncBadge();
+        hideAuthScreen();
+        renderAll();
+      } finally {
+        isHydratingUser = false;
       }
-
-      localStorage.setItem('enfoque_cached_user', JSON.stringify(currentUser));
-      localStorage.setItem('enfoque_cached_store', JSON.stringify(store));
-      hideAuthScreen();
-      renderAll();
-      showToast(`¡Hola, ${currentUser.name}!`, currentUser.emoji);
     }
 
+    async function seedDefaultUserDataLocalOnly() {
+      const uid = currentUser.id;
+      const startISO = formatISODate(getMondayOfDate(new Date()));
+      appState.areas = [
+        { id: generateUUID(), user_id: uid, name: 'Trabajo / Proyectos', emoji: '💼', bg_color: '#EFF6FF', border_color: '#BFDBFE', sort_order: 0 },
+        { id: generateUUID(), user_id: uid, name: 'Salud & Deporte', emoji: '🏃‍♀️', bg_color: '#F0FDF4', border_color: '#BBF7D0', sort_order: 1 },
+        { id: generateUUID(), user_id: uid, name: 'Hogar & Vida', emoji: '🏠', bg_color: '#FEFCE8', border_color: '#FEF08A', sort_order: 2 },
+        { id: generateUUID(), user_id: uid, name: 'Disfrute & Ocio', emoji: '🎵', bg_color: '#FFF7ED', border_color: '#FED7AA', sort_order: 3 }
+      ];
+      appState.habits = [
+        { id: generateUUID(), user_id: uid, name: 'Hábito diario', emoji: '⭐', color: '#2A9D8F', start_date: startISO, archived_at: null },
+        { id: generateUUID(), user_id: uid, name: 'Lectura o calma', emoji: '📖', color: '#F4A261', start_date: startISO, archived_at: null }
+      ];
+      appState.habitLogs = {};
+      appState.tasks = [];
+      saveLocalCache();
+    }
+
+    async function seedInitialRelationalData() {
+      await seedDefaultUserDataLocalOnly();
+      const [aRes, hRes] = await Promise.all([
+        supabaseClient.from('areas').upsert(appState.areas),
+        supabaseClient.from('habits').upsert(appState.habits)
+      ]);
+      if (aRes.error || hRes.error) {
+        lastSyncError = (aRes.error || hRes.error).message;
+      }
+    }
+
+    // ==========================================
+    // 5. REGISTRO, LOGIN Y LOGOUT REALES
+    // ==========================================
     async function handleRealRegister(e) {
       e.preventDefault();
       if (!supabaseClient && !initSupabase()) {
@@ -813,22 +1061,19 @@
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
-          options: {
-            data: { name, emoji }
-          }
+          options: { data: { name, emoji } }
         });
 
         if (error) {
           alert('Error al registrarse: ' + error.message);
-          submitBtn.disabled = false;
-          submitBtn.innerText = 'Crear Cuenta y Empezar ↗';
           return;
         }
 
-        if (data.user) {
-          await loadUserData(data.user);
+        if (data.user && data.session) {
+          await hydrateFromSupabase(data.user);
+          showToast(`¡Bienvenida/o, ${name}!`, emoji);
         } else {
-          showToast('Revisa tu correo para confirmar tu registro', '✉️');
+          showToast('Revisa tu correo para confirmar tu cuenta', '✉️');
         }
       } catch (err) {
         alert('Error: ' + err.message);
@@ -853,20 +1098,14 @@
       submitBtn.innerText = 'Iniciando sesión...';
 
       try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
-
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) {
           alert('Error al iniciar sesión: ' + error.message);
-          submitBtn.disabled = false;
-          submitBtn.innerText = 'Acceder a mi semana ↗';
           return;
         }
-
         if (data.user) {
-          await loadUserData(data.user);
+          await hydrateFromSupabase(data.user);
+          showToast(`¡Hola, ${currentUser.name}!`, currentUser.emoji);
         }
       } catch (err) {
         alert('Error: ' + err.message);
@@ -882,42 +1121,12 @@
         if (supabaseClient) {
           await supabaseClient.auth.signOut();
         }
-        currentUser = null;
-        store = getCleanInitialStore();
-        showAuthScreen();
         showToast('Sesión cerrada', '🚪');
       }
     }
 
-    // Guardado persistente a Supabase
-    let saveTimeout = null;
-    function saveStore() {
-      renderAll();
-      if (!currentUser || !supabaseClient) return;
-
-      if (currentUser) {
-        localStorage.setItem('enfoque_cached_user', JSON.stringify(currentUser));
-        localStorage.setItem('enfoque_cached_store', JSON.stringify(store));
-      }
-      if (saveTimeout) clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(async () => {
-        try {
-          await supabaseClient.from('user_data').upsert({
-            id: currentUser.id,
-            email: currentUser.email,
-            name: currentUser.name,
-            emoji: currentUser.emoji,
-            data: store,
-            updated_at: new Date().toISOString()
-          });
-        } catch (e) {
-          console.warn('Error al guardar en Supabase:', e);
-        }
-      }, 500);
-    }
-
     // ==========================================
-    // UI AUTH TABS & SELECTOR DE EMOJIS
+    // 6. UI AUTH TABS & PERFIL
     // ==========================================
     function initAuthEmojiGrid() {
       const emojis = ['🌱', '🌻', '🐜', '☕', '🎨', '📚', '🏃‍♀️', '🧘‍♀️', '✨', '🍋', '🥑', '💼', '🏠', '💡'];
@@ -926,12 +1135,12 @@
       emojis.forEach(em => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2 rounded-xl text-center hover:bg-amber-100 transition-colors ${em === '🌻' ? 'bg-amber-200/70 border border-amber-300' : ''}`;
+        btn.className = `p-1.5 rounded-xl text-center hover:bg-amber-100 transition-colors ${em === '🌻' ? 'bg-amber-200/70 border border-amber-300' : ''}`;
         btn.innerText = em;
         btn.onclick = () => {
           document.getElementById('reg-selected-emoji').value = em;
-          Array.from(grid.children).forEach(c => c.className = 'p-2 rounded-xl text-center hover:bg-amber-100 transition-colors');
-          btn.className = 'p-2 rounded-xl text-center bg-amber-200/70 border border-amber-300';
+          Array.from(grid.children).forEach(c => c.className = 'p-1.5 rounded-xl text-center hover:bg-amber-100 transition-colors');
+          btn.className = 'p-1.5 rounded-xl text-center bg-amber-200/70 border border-amber-300';
         };
         grid.appendChild(btn);
       });
@@ -972,10 +1181,12 @@
       document.getElementById('profile-modal-emoji').innerText = currentUser.emoji;
       document.getElementById('profile-modal-name').innerText = currentUser.name;
       document.getElementById('profile-modal-email').innerText = currentUser.email;
+      updateSyncBadge();
       openModal('profile-modal');
     }
 
     async function promptEditProfileName() {
+      if (!currentUser) return;
       const newName = prompt('Nombre o apodo que aparecerá:', currentUser.name);
       if (!newName || !newName.trim()) return;
       const newEmoji = prompt('Emoticono de perfil (ej: 🌻, 🌱, 🐜):', currentUser.emoji) || currentUser.emoji;
@@ -983,53 +1194,61 @@
       currentUser.name = newName.trim();
       currentUser.emoji = newEmoji.trim();
 
-      saveStore();
+      await syncOpNow({
+        table: 'profiles',
+        action: 'upsert',
+        key: currentUser.id,
+        payload: {
+          id: currentUser.id,
+          email: currentUser.email,
+          name: currentUser.name,
+          emoji: currentUser.emoji,
+          updated_at: new Date().toISOString()
+        }
+      });
+
       closeModal('profile-modal');
       showToast('Perfil actualizado', currentUser.emoji);
     }
 
     // ==========================================
-    // ROLLING BACKLOG (SIN FECHA)
+    // 7. CONSULTAS POR SEMANA (VIGENCIA REAL)
     // ==========================================
-    function getCurrentWeekData() {
-      const key = formatISODate(currentMonday);
-      if (!store.weeks[key]) {
-        const habitsInit = {};
-        store.habitsConfig.forEach(h => {
-          habitsInit[h.id] = [false, false, false, false, false, false, false];
-        });
-        store.weeks[key] = {
-          habits: habitsInit,
-          tasks: []
-        };
-      }
-      
-      store.habitsConfig.forEach(h => {
-        if (!store.weeks[key].habits[h.id]) {
-          store.weeks[key].habits[h.id] = [false, false, false, false, false, false, false];
-        }
+    function getWeekBounds() {
+      const startISO = formatISODate(currentMonday);
+      const endISO = formatISODate(addDays(currentMonday, 6));
+      return { startISO, endISO };
+    }
+
+    function getHabitsForCurrentWeek() {
+      const { startISO, endISO } = getWeekBounds();
+      return appState.habits.filter(h => {
+        const startsBeforeOrDuring = !h.start_date || h.start_date <= endISO;
+        const activeDuringWeek = !h.archived_at || h.archived_at >= startISO;
+        return startsBeforeOrDuring && activeDuringWeek;
       });
+    }
 
-      // Recorrer semanas anteriores para tareas sin fecha no resueltas
-      const currentTasks = store.weeks[key].tasks;
-      const currentIds = new Set(currentTasks.map(t => t.id));
-
-      Object.keys(store.weeks).forEach(otherKey => {
-        if (otherKey < key) {
-          store.weeks[otherKey].tasks.forEach(t => {
-            if ((t.date === 'none' || !t.date) && !t.done && !currentIds.has(t.id)) {
-              currentTasks.push(JSON.parse(JSON.stringify(t)));
-              currentIds.add(t.id);
-            }
-          });
+    function getTasksForCurrentWeek() {
+      const { startISO, endISO } = getWeekBounds();
+      return appState.tasks.filter(t => {
+        if (t.is_cloud) return false;
+        if (t.scheduled_date) {
+          return t.scheduled_date >= startISO && t.scheduled_date <= endISO;
         }
+        // Backlog sin fecha: si está pendiente aparece siempre; si está hecho, solo en la semana en que se completó
+        if (!t.done) return true;
+        const doneDate = t.completed_at ? t.completed_at.slice(0, 10) : startISO;
+        return doneDate >= startISO && doneDate <= endISO;
       });
+    }
 
-      return store.weeks[key];
+    function getCloudTasks() {
+      return appState.tasks.filter(t => t.is_cloud && !t.scheduled_date);
     }
 
     // ==========================================
-    // NAVEGACIÓN Y VISTAS
+    // 8. NAVEGACIÓN Y VISTAS
     // ==========================================
     let activeView = 'areas';
 
@@ -1083,57 +1302,60 @@
       const startMonth = MONTH_NAMES[currentMonday.getMonth()];
       const endMonth = MONTH_NAMES[sunday.getMonth()];
 
-      const monthLabel = (startMonth === endMonth) ? `${startMonth} ${currentMonday.getFullYear()}` : `${startMonth} — ${endMonth} ${sunday.getFullYear()}`;
       document.getElementById('week-dates-sublabel').innerText = `${startDay} ${startMonth.slice(0,3)} — ${endDay} ${endMonth.slice(0,3)} ${sunday.getFullYear()}`;
 
       const isCurrent = (formatISODate(currentMonday) === formatISODate(getMondayOfDate(new Date())));
-      const badge = document.getElementById('current-week-badge');
-      if (isCurrent) {
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      document.getElementById('current-week-badge').classList.toggle('hidden', !isCurrent);
 
-      const cloudCount = (store.cloudTasks || []).length;
-      document.getElementById('cloud-badge-count').innerText = cloudCount;
+      document.getElementById('cloud-badge-count').innerText = getCloudTasks().length;
     }
 
     // ==========================================
-    // RENDER: HÁBITOS
+    // 9. RENDER: HÁBITOS POR FECHA REAL
     // ==========================================
     function renderHabits() {
       const container = document.getElementById('habits-list');
       container.innerHTML = '';
-      const weekData = getCurrentWeekData();
+      const weekHabits = getHabitsForCurrentWeek();
 
-      if (store.habitsConfig.length === 0) {
-        container.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-2">No hay hábitos configurados. Pulsa en "+ Añadir".</p>`;
+      if (weekHabits.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-2">No hay hábitos activos en esta semana. Pulsa "+ Añadir hábito".</p>`;
         return;
       }
 
-      store.habitsConfig.forEach(habit => {
-        const checks = weekData.habits[habit.id] || [false, false, false, false, false, false, false];
-        const doneCount = checks.filter(Boolean).length;
+      weekHabits.forEach(habit => {
+        let doneCount = 0;
+        let daysHtml = '';
+
+        for (let dIdx = 0; dIdx < 7; dIdx++) {
+          const dayISO = formatISODate(addDays(currentMonday, dIdx));
+          const log = appState.habitLogs[`${habit.id}__${dayISO}`];
+          const isDone = !!(log && log.completed);
+          if (isDone) doneCount++;
+
+          const bg = isDone
+            ? 'bg-emerald-600 text-white shadow-2xs'
+            : 'bg-white text-stone-500 border border-stone-200 hover:bg-stone-100';
+
+          daysHtml += `
+            <button onclick="toggleHabitDay('${habit.id}', '${dayISO}')" class="habit-day-btn ${bg}" title="${DAY_NAMES[dIdx]} ${dayISO}">
+              ${DAY_INITIALS[dIdx]}
+            </button>
+          `;
+        }
+
+        const archivedBadge = habit.archived_at
+          ? `<span class="text-[9px] font-bold bg-stone-200 text-stone-600 px-1.5 py-0.2 rounded">Archivado</span>`
+          : '';
 
         const card = document.createElement('div');
         card.className = 'p-2 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-col gap-1.5';
-
-        let daysHtml = '';
-        DAY_INITIALS.forEach((initial, dIdx) => {
-          const isDone = checks[dIdx];
-          const bg = isDone ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-white text-stone-500 border border-stone-200 hover:bg-stone-100';
-          daysHtml += `
-            <button onclick="toggleHabitDay('${habit.id}', ${dIdx})" class="habit-day-btn ${bg}" title="${DAY_NAMES[dIdx]}">
-              ${initial}
-            </button>
-          `;
-        });
-
         card.innerHTML = `
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-1.5 font-bold text-stone-800">
-              <span class="text-base">${habit.emoji}</span>
-              <span>${habit.name}</span>
+              <span class="text-base">${escapeHtml(habit.emoji)}</span>
+              <span>${escapeHtml(habit.name)}</span>
+              ${archivedBadge}
             </div>
             <span class="text-[11px] font-extrabold text-stone-500">${doneCount}/7 días</span>
           </div>
@@ -1145,31 +1367,51 @@
       });
     }
 
-    function toggleHabitDay(habitId, dayIndex) {
-      const weekData = getCurrentWeekData();
-      if (!weekData.habits[habitId]) {
-        weekData.habits[habitId] = [false, false, false, false, false, false, false];
-      }
-      weekData.habits[habitId][dayIndex] = !weekData.habits[habitId][dayIndex];
-      saveStore();
+    async function toggleHabitDay(habitId, logDate) {
+      if (!currentUser) return;
+      const key = `${habitId}__${logDate}`;
+      const existing = appState.habitLogs[key];
+      const nextCompleted = !(existing && existing.completed);
+
+      const logObj = {
+        id: existing ? existing.id : generateUUID(),
+        user_id: currentUser.id,
+        habit_id: habitId,
+        log_date: logDate,
+        completed: nextCompleted,
+        updated_at: new Date().toISOString()
+      };
+
+      appState.habitLogs[key] = logObj;
+      await syncOpNow({
+        table: 'habit_logs',
+        action: 'upsert',
+        key: key,
+        payload: logObj
+      });
     }
 
     // ==========================================
-    // RENDER: VISTA MAPA POR ÁREAS
+    // 10. RENDER: VISTA MAPA POR ÁREAS
     // ==========================================
     function renderAreasView() {
       const container = document.getElementById('areas-cards-container');
       container.innerHTML = '';
-      const weekData = getCurrentWeekData();
+      const weekTasks = getTasksForCurrentWeek();
 
-      store.areas.forEach(area => {
-        const areaTasks = weekData.tasks.filter(t => t.areaId === area.id);
+      if (appState.areas.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 card-border text-center text-xs text-stone-500">No tienes áreas creadas. Añade una desde Ajustes (⚙️).</div>`;
+        return;
+      }
+
+      appState.areas.forEach(area => {
+        const areaTasks = weekTasks.filter(t => t.area_id === area.id);
         const doneCount = areaTasks.filter(t => t.done).length;
 
         const card = document.createElement('div');
         card.className = 'rounded-2xl p-3.5 border transition-all';
-        card.style.backgroundColor = area.bg || '#FFFFFF';
-        card.style.borderColor = area.border || '#EBE4DA';
+        card.style.backgroundColor = area.bg_color || '#FFFFFF';
+        card.style.borderColor = area.border_color || '#EBE4DA';
 
         let tasksHtml = '';
         if (areaTasks.length === 0) {
@@ -1177,12 +1419,12 @@
         } else {
           tasksHtml = `<div class="space-y-1.5 mt-2">`;
           areaTasks.forEach(task => {
-            const hasDate = (task.date && task.date !== 'none');
+            const hasDate = !!task.scheduled_date;
             let dateLabel = 'Sin fecha';
             let dateBadgeClass = 'bg-stone-100 text-stone-600 border border-stone-200';
 
             if (hasDate) {
-              const dParts = task.date.split('-');
+              const dParts = task.scheduled_date.split('-');
               const dayNum = parseInt(dParts[2], 10);
               const mIndex = parseInt(dParts[1], 10) - 1;
               dateLabel = `${dayNum} ${MONTH_NAMES[mIndex].slice(0,3)}`;
@@ -1195,12 +1437,12 @@
                   <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
                   <div class="flex-1">
                     <p class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">
-                      ${task.text}
+                      ${escapeHtml(task.title)}
                     </p>
-                    ${task.note ? `<p class="text-[10px] text-stone-500 font-medium">${task.note}</p>` : ''}
+                    ${task.note ? `<p class="text-[10px] text-stone-500 font-medium">${escapeHtml(task.note)}</p>` : ''}
                   </div>
                 </div>
-                <button onclick="quickMoveTaskDate('${task.id}')" class="text-[10px] px-2 py-0.5 rounded-full ${dateBadgeClass} shrink-0 hover:scale-105 active:scale-95 transition-transform" title="Cambiar fecha o asignar a día">
+                <button onclick="openEditTaskModal('${task.id}')" class="text-[10px] px-2 py-0.5 rounded-full ${dateBadgeClass} shrink-0 hover:scale-105 active:scale-95 transition-transform" title="Editar fecha">
                   ${dateLabel}
                 </button>
               </div>
@@ -1212,8 +1454,8 @@
         card.innerHTML = `
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="text-xl">${area.emoji}</span>
-              <h3 class="font-extrabold text-sm text-stone-800 tracking-tight">${area.name}</h3>
+              <span class="text-xl">${escapeHtml(area.emoji)}</span>
+              <h3 class="font-extrabold text-sm text-stone-800 tracking-tight">${escapeHtml(area.name)}</h3>
               <span class="text-[10px] font-bold text-stone-500 bg-white/80 px-2 py-0.2 rounded-full border border-stone-200/50">
                 ${doneCount}/${areaTasks.length}
               </span>
@@ -1226,22 +1468,41 @@
         `;
         container.appendChild(card);
       });
+
+      // Tareas sin área asignada (si se borró un área)
+      const orphanTasks = weekTasks.filter(t => !appState.areas.some(a => a.id === t.area_id));
+      if (orphanTasks.length > 0) {
+        const orphanCard = document.createElement('div');
+        orphanCard.className = 'rounded-2xl p-3.5 border bg-stone-50 border-stone-200';
+        let oHtml = `<div class="space-y-1.5 mt-2">`;
+        orphanTasks.forEach(task => {
+          oHtml += `
+            <div class="flex items-start gap-2 p-2 rounded-xl bg-white border border-stone-200 cursor-pointer" onclick="openEditTaskModal('${task.id}')">
+              <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
+              <span class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">${escapeHtml(task.title)}</span>
+            </div>
+          `;
+        });
+        oHtml += `</div>`;
+        orphanCard.innerHTML = `<h3 class="font-extrabold text-sm text-stone-700">📌 Otras tareas</h3>${oHtml}`;
+        container.appendChild(orphanCard);
+      }
     }
 
     // ==========================================
-    // RENDER: VISTA SEMANAL DÍA A DÍA
+    // 11. RENDER: VISTA SEMANAL DÍA A DÍA
     // ==========================================
     function renderWeekView() {
       const container = document.getElementById('week-days-container');
       container.innerHTML = '';
-      const weekData = getCurrentWeekData();
+      const weekTasks = getTasksForCurrentWeek();
+      const todayISO = formatISODate(new Date());
 
-      // 7 días de la semana
       for (let i = 0; i < 7; i++) {
         const dayDate = addDays(currentMonday, i);
         const dateIso = formatISODate(dayDate);
-        const dayTasks = weekData.tasks.filter(t => t.date === dateIso);
-        const isToday = (dateIso === formatISODate(new Date()));
+        const dayTasks = weekTasks.filter(t => t.scheduled_date === dateIso);
+        const isToday = (dateIso === todayISO);
 
         const dayCard = document.createElement('div');
         dayCard.className = `p-3 rounded-2xl border transition-all ${
@@ -1254,22 +1515,22 @@
         } else {
           tasksHtml = `<div class="space-y-1.5 mt-2">`;
           dayTasks.forEach(task => {
-            const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+            const area = appState.areas.find(a => a.id === task.area_id) || { emoji: '📌', name: 'General' };
             tasksHtml += `
               <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200/80">
                 <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditTaskModal('${task.id}')">
                   <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
                   <div class="flex-1">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-xs">${area.emoji}</span>
+                      <span class="text-xs">${escapeHtml(area.emoji)}</span>
                       <p class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">
-                        ${task.text}
+                        ${escapeHtml(task.title)}
                       </p>
                     </div>
-                    ${task.note ? `<p class="text-[10px] text-stone-500 font-medium pl-4">${task.note}</p>` : ''}
+                    ${task.note ? `<p class="text-[10px] text-stone-500 font-medium pl-4">${escapeHtml(task.note)}</p>` : ''}
                   </div>
                 </div>
-                <button onclick="quickMoveTaskDate('${task.id}')" class="text-[10px] text-stone-400 hover:text-stone-700 font-bold px-1.5 py-0.5 rounded border border-stone-200 bg-white" title="Mover día">
+                <button onclick="openEditTaskModal('${task.id}')" class="text-[10px] text-stone-400 hover:text-stone-700 font-bold px-1.5 py-0.5 rounded border border-stone-200 bg-white" title="Cambiar día">
                   ⇄
                 </button>
               </div>
@@ -1295,7 +1556,7 @@
       }
 
       // Bloque "Sin fecha asignada" (Rolling Backlog)
-      const undatedTasks = weekData.tasks.filter(t => !t.date || t.date === 'none');
+      const undatedTasks = weekTasks.filter(t => !t.scheduled_date);
       const undatedCard = document.createElement('div');
       undatedCard.className = 'p-3 rounded-2xl bg-stone-100/70 border border-stone-200 mt-3';
 
@@ -1305,22 +1566,22 @@
       } else {
         undatedHtml = `<div class="space-y-1.5 mt-2">`;
         undatedTasks.forEach(task => {
-          const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+          const area = appState.areas.find(a => a.id === task.area_id) || { emoji: '📌', name: 'General' };
           undatedHtml += `
             <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white border border-stone-200 shadow-2xs">
               <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditTaskModal('${task.id}')">
                 <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
                 <div class="flex-1">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs">${area.emoji}</span>
+                    <span class="text-xs">${escapeHtml(area.emoji)}</span>
                     <p class="text-xs font-bold ${task.done ? 'line-through text-stone-400' : 'text-stone-800'}">
-                      ${task.text}
+                      ${escapeHtml(task.title)}
                     </p>
                   </div>
-                  ${task.note ? `<p class="text-[10px] text-stone-500 font-medium pl-4">${task.note}</p>` : ''}
+                  ${task.note ? `<p class="text-[10px] text-stone-500 font-medium pl-4">${escapeHtml(task.note)}</p>` : ''}
                 </div>
               </div>
-              <button onclick="quickMoveTaskDate('${task.id}')" class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full hover:scale-105 active:scale-95 transition-transform" title="Poner fecha a esta tarea">
+              <button onclick="openEditTaskModal('${task.id}')" class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full hover:scale-105 active:scale-95 transition-transform">
                 Poner fecha ↗
               </button>
             </div>
@@ -1334,8 +1595,8 @@
           <div class="flex items-center gap-2">
             <span class="text-sm">📌</span>
             <div>
-              <h4 class="text-xs font-black text-stone-800">Sin fecha asignada · Backlog Activo</h4>
-              <p class="text-[10px] text-stone-500">Pasan automáticamente fijas a las siguientes semanas hasta completarse</p>
+              <h4 class="text-xs font-black text-stone-800">Sin fecha · Backlog Activo</h4>
+              <p class="text-[10px] text-stone-500">Se mantienen semana a semana hasta completarse</p>
             </div>
           </div>
           <button onclick="openAddTaskModalForDate('none')" class="text-xs font-bold text-amber-800 hover:underline">
@@ -1348,7 +1609,7 @@
     }
 
     // ==========================================
-    // RENDER: VISTA C (LOGROS & RECAP MENSUAL)
+    // 12. RENDER: VISTA C (LOGROS & RECAP MENSUAL)
     // ==========================================
     function renderRecapView() {
       const container = document.getElementById('recap-container');
@@ -1357,37 +1618,41 @@
       const targetMonth = recapMonthDate.getMonth();
       const targetYear = recapMonthDate.getFullYear();
       const monthTitle = `${MONTH_NAMES[targetMonth]} ${targetYear}`;
+      const monthPrefix = `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}`;
 
       let monthlyDoneTasks = [];
       let monthlyTotalTasks = 0;
       let areaVictories = {};
 
-      store.areas.forEach(a => {
+      appState.areas.forEach(a => {
         areaVictories[a.id] = { count: 0, area: a };
       });
 
-      Object.entries(store.weeks).forEach(([wKey, wData]) => {
-        const wDate = new Date(wKey);
-        const wMonth = wDate.getMonth();
-        const wYear = wDate.getFullYear();
-
-        if (wMonth === targetMonth && wYear === targetYear) {
-          (wData.tasks || []).forEach(t => {
-            monthlyTotalTasks++;
-            if (t.done) {
-              monthlyDoneTasks.push({ ...t, weekKey: wKey });
-              if (areaVictories[t.areaId]) {
-                areaVictories[t.areaId].count++;
-              }
+      appState.tasks.forEach(t => {
+        if (t.is_cloud) return;
+        const refDate = t.scheduled_date || (t.completed_at ? t.completed_at.slice(0, 10) : (t.created_at ? t.created_at.slice(0, 10) : ''));
+        if (refDate.startsWith(monthPrefix)) {
+          monthlyTotalTasks++;
+          if (t.done) {
+            monthlyDoneTasks.push(t);
+            if (areaVictories[t.area_id]) {
+              areaVictories[t.area_id].count++;
             }
-          });
+          }
+        }
+      });
+
+      // Contar hábitos cumplidos ese mes
+      let habitDaysCount = 0;
+      Object.values(appState.habitLogs).forEach(log => {
+        if (log.completed && log.log_date && log.log_date.startsWith(monthPrefix)) {
+          habitDaysCount++;
         }
       });
 
       const totalDone = monthlyDoneTasks.length;
       const rate = monthlyTotalTasks === 0 ? 0 : Math.round((totalDone / monthlyTotalTasks) * 100);
 
-      // Tarjeta principal del recap
       const headerCard = document.createElement('div');
       headerCard.className = 'bg-white rounded-2xl p-4 card-border space-y-3';
       headerCard.innerHTML = `
@@ -1400,20 +1665,23 @@
           <button onclick="navigateRecapMonth(1)" class="w-8 h-8 rounded-lg bg-stone-50 border border-stone-200 text-stone-700 font-bold hover:bg-stone-100">▶</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-stone-100 text-center">
-          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
-            <span class="text-2xl font-black text-amber-800">${totalDone}</span>
-            <span class="text-[10px] font-bold text-amber-900 block uppercase tracking-wider">Victorias conseguidas</span>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-100 text-center">
+          <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="text-xl font-black text-amber-800">${totalDone}</span>
+            <span class="text-[9px] font-bold text-amber-900 block uppercase tracking-wider">Victorias</span>
           </div>
-          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-            <span class="text-2xl font-black text-emerald-800">${rate}%</span>
-            <span class="text-[10px] font-bold text-emerald-900 block uppercase tracking-wider">Tasa de cumplimiento</span>
+          <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="text-xl font-black text-emerald-800">${rate}%</span>
+            <span class="text-[9px] font-bold text-emerald-900 block uppercase tracking-wider">Cumplimiento</span>
+          </div>
+          <div class="p-2 rounded-xl bg-sky-50/70 border border-sky-200">
+            <span class="text-xl font-black text-sky-800">${habitDaysCount}</span>
+            <span class="text-[9px] font-bold text-sky-900 block uppercase tracking-wider">Días hábito</span>
           </div>
         </div>
       `;
       container.appendChild(headerCard);
 
-      // Gráfica de distribución por áreas
       const statsCard = document.createElement('div');
       statsCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
       let barsHtml = '';
@@ -1427,8 +1695,8 @@
           <div class="space-y-1">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-stone-700 flex items-center gap-1.5">
-                <span>${area.emoji}</span>
-                <span>${area.name}</span>
+                <span>${escapeHtml(area.emoji)}</span>
+                <span>${escapeHtml(area.name)}</span>
               </span>
               <span class="font-extrabold text-stone-900 text-[11px]">${count} logradas (${pct}%)</span>
             </div>
@@ -1441,13 +1709,10 @@
 
       statsCard.innerHTML = `
         <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Distribución de Victorias</h4>
-        <div class="space-y-2.5 pt-1">
-          ${barsHtml}
-        </div>
+        <div class="space-y-2.5 pt-1">${barsHtml}</div>
       `;
       container.appendChild(statsCard);
 
-      // Muro de Logros Conseguidos
       const victoriesCard = document.createElement('div');
       victoriesCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
 
@@ -1457,13 +1722,13 @@
       } else {
         listHtml = `<div class="space-y-1.5">`;
         monthlyDoneTasks.forEach(task => {
-          const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+          const area = appState.areas.find(a => a.id === task.area_id) || { emoji: '📌', name: 'General' };
           listHtml += `
             <div class="flex items-center gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200 text-xs">
               <span class="text-emerald-600 font-bold">✓</span>
-              <span class="text-base">${area.emoji}</span>
-              <span class="font-bold text-stone-800 flex-1">${task.text}</span>
-              ${task.note ? `<span class="text-[10px] text-stone-400 font-medium">${task.note}</span>` : ''}
+              <span class="text-base">${escapeHtml(area.emoji)}</span>
+              <span class="font-bold text-stone-800 flex-1">${escapeHtml(task.title)}</span>
+              ${task.note ? `<span class="text-[10px] text-stone-400 font-medium">${escapeHtml(task.note)}</span>` : ''}
             </div>
           `;
         });
@@ -1472,8 +1737,8 @@
 
       victoriesCard.innerHTML = `
         <div class="flex items-center justify-between">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Muro de Logros Conseguidos</h4>
-          <span class="text-[10px] font-bold text-stone-400">Poniendo en valor lo avanzado</span>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Muro de Logros</h4>
+          <span class="text-[10px] font-bold text-stone-400">Lo avanzado este mes</span>
         </div>
         ${listHtml}
       `;
@@ -1486,9 +1751,17 @@
     }
 
     // ==========================================
-    // CAJÓN EN LA NUBE ☁️ (METAS A LARGO PLAZO)
+    // 13. CAJÓN EN LA NUBE ☁️ (TODAS LAS SEMANAS)
     // ==========================================
     function openCloudModal() {
+      const areaSelect = document.getElementById('cloud-input-area');
+      areaSelect.innerHTML = '';
+      appState.areas.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.innerText = `${a.emoji} ${a.name}`;
+        areaSelect.appendChild(opt);
+      });
       renderCloudTasks();
       openModal('cloud-modal');
     }
@@ -1496,30 +1769,30 @@
     function renderCloudTasks() {
       const container = document.getElementById('cloud-tasks-list');
       container.innerHTML = '';
-      const list = store.cloudTasks || [];
+      const list = getCloudTasks();
 
       if (list.length === 0) {
-        container.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-4">No hay ideas en la nube. ¡Añade metas a largo plazo arriba para no olvidarlas!</p>`;
+        container.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-4">No hay ideas en la nube. ¡Añade metas arriba!</p>`;
         return;
       }
 
-      list.forEach((item, idx) => {
-        const area = store.areas.find(a => a.id === item.areaId) || { emoji: '📌', name: 'General' };
+      list.forEach(item => {
+        const area = appState.areas.find(a => a.id === item.area_id) || { emoji: '📌', name: 'General' };
         const card = document.createElement('div');
         card.className = 'p-2.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-2';
         card.innerHTML = `
           <div class="flex items-start gap-2 flex-1">
-            <span class="text-base mt-0.5">${area.emoji}</span>
+            <span class="text-base mt-0.5">${escapeHtml(area.emoji)}</span>
             <div class="flex-1">
-              <span class="font-bold text-stone-800 text-xs block">${item.text}</span>
-              ${item.note ? `<span class="text-[10px] text-stone-500 block">${item.note}</span>` : ''}
+              <span class="font-bold text-stone-800 text-xs block">${escapeHtml(item.title)}</span>
+              ${item.note ? `<span class="text-[10px] text-stone-500 block">${escapeHtml(item.note)}</span>` : ''}
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <button onclick="bringCloudTaskToCurrentWeek(${idx})" class="text-[10px] bg-amber-500 text-white font-bold px-2 py-1 rounded-lg hover:bg-amber-600 active:scale-95 transition-all shadow-2xs" title="Bajar a la semana activa">
-              Bajar ⬇️
+            <button onclick="bringCloudTaskToCurrentWeek('${item.id}')" class="text-[10px] bg-amber-500 text-white font-bold px-2 py-1 rounded-lg hover:bg-amber-600 active:scale-95 transition-all shadow-2xs" title="Poner fecha o bajar a esta semana">
+              Asignar 📅
             </button>
-            <button onclick="deleteCloudTask(${idx})" class="text-stone-300 hover:text-red-500 font-bold p-1 text-sm">
+            <button onclick="deleteTaskById('${item.id}', true)" class="text-stone-300 hover:text-red-500 font-bold p-1 text-sm">
               ×
             </button>
           </div>
@@ -1528,131 +1801,62 @@
       });
     }
 
-    function handleAddCloudTaskDirect() {
+    async function handleAddCloudTaskDirect() {
+      if (!currentUser) return;
       const textInput = document.getElementById('cloud-input-text');
       const noteInput = document.getElementById('cloud-input-note');
-      const text = textInput.value.trim();
+      const areaInput = document.getElementById('cloud-input-area');
+      const title = textInput.value.trim();
       const note = noteInput.value.trim();
+      const areaId = areaInput.value || (appState.areas[0] ? appState.areas[0].id : null);
 
-      if (!text) {
+      if (!title) {
         showToast('Escribe el nombre de la idea', '⚠️');
         return;
       }
 
-      if (!store.cloudTasks) store.cloudTasks = [];
-      store.cloudTasks.push({
-        id: 'c_' + Date.now(),
-        areaId: store.areas[0] ? store.areas[0].id : 'general',
-        text,
+      const newTask = {
+        id: generateUUID(),
+        user_id: currentUser.id,
+        area_id: areaId,
+        title,
         note,
-        createdAt: formatISODate(new Date())
-      });
+        scheduled_date: null,
+        is_cloud: true,
+        done: false,
+        completed_at: null,
+        created_at: new Date().toISOString()
+      };
 
+      appState.tasks.push(newTask);
       textInput.value = '';
       noteInput.value = '';
-      saveStore();
+      await syncOpNow({ table: 'tasks', action: 'upsert', key: newTask.id, payload: newTask });
       renderCloudTasks();
-      showToast('Meta guardada en la nube ☁️', '✨');
+      showToast('Guardada en la nube ☁️', '✨');
     }
 
-    function bringCloudTaskToCurrentWeek(idx) {
-      const task = store.cloudTasks[idx];
-      if (!task) return;
-
-      const weekData = getCurrentWeekData();
-      weekData.tasks.push({
-        id: 't_' + Date.now(),
-        areaId: task.areaId,
-        text: task.text,
-        date: 'none',
-        done: false,
-        note: task.note
-      });
-
-      store.cloudTasks.splice(idx, 1);
-      saveStore();
-      renderCloudTasks();
-      showToast(`"${task.text}" bajada a tu semana activa`, '🌻');
-    }
-
-    function deleteCloudTask(idx) {
-      if (confirm('¿Eliminar esta idea de la nube?')) {
-        store.cloudTasks.splice(idx, 1);
-        saveStore();
-        renderCloudTasks();
-        showToast('Idea eliminada de la nube', '🗑️');
-      }
+    function bringCloudTaskToCurrentWeek(taskId) {
+      closeModal('cloud-modal');
+      openEditTaskModal(taskId, true);
     }
 
     // ==========================================
-    // MODALES Y ACCIONES DE TAREAS
+    // 14. CRUD TAREAS
     // ==========================================
-    function toggleTaskDone(id) {
-      const weekData = getCurrentWeekData();
-      const task = weekData.tasks.find(t => t.id === id);
-      if (task) {
-        task.done = !task.done;
-        if (task.done) {
-          task.completedAt = new Date().toISOString();
-          task.completedWeek = formatISODate(currentMonday);
-        } else {
-          delete task.completedAt;
-          delete task.completedWeek;
-        }
-
-        // Sincronizar estado en cualquier otra semana previa para no resucitar
-        Object.keys(store.weeks).forEach(wKey => {
-          const match = store.weeks[wKey].tasks.find(t => t.id === id);
-          if (match) {
-            match.done = task.done;
-            match.completedAt = task.completedAt;
-          }
-        });
-
-        saveStore();
-      }
-    }
-
-    function quickMoveTaskDate(id) {
-      const weekData = getCurrentWeekData();
-      const task = weekData.tasks.find(t => t.id === id);
+    async function toggleTaskDone(id) {
+      const task = appState.tasks.find(t => t.id === id);
       if (!task) return;
 
-      let menuLines = ['Elige el día para esta tarea:'];
-      DAY_NAMES.forEach((name, i) => {
-        const d = addDays(currentMonday, i);
-        menuLines.push((i + 1) + '. ' + name + ' (' + d.getDate() + ' ' + MONTH_NAMES[d.getMonth()].slice(0,3) + ')');
+      task.done = !task.done;
+      task.completed_at = task.done ? new Date().toISOString() : null;
+
+      await syncOpNow({
+        table: 'tasks',
+        action: 'upsert',
+        key: task.id,
+        payload: task
       });
-      menuLines.push('8. Sin fecha específica (Backlog)');
-      menuLines.push('9. Mandar a la nube ☁️ (Largo plazo)');
-      const menu = menuLines.join(String.fromCharCode(10));
-
-      const choice = prompt(menu, '1');
-      if (!choice) return;
-
-      const num = parseInt(choice, 10);
-      if (num >= 1 && num <= 7) {
-        task.date = formatISODate(addDays(currentMonday, num - 1));
-        Object.keys(store.weeks).forEach(wKey => {
-          if (wKey !== formatISODate(currentMonday)) {
-            store.weeks[wKey].tasks = store.weeks[wKey].tasks.filter(t => t.id !== id);
-          }
-        });
-      } else if (num === 8) {
-        task.date = 'none';
-      } else if (num === 9) {
-        if (!store.cloudTasks) store.cloudTasks = [];
-        store.cloudTasks.push({
-          id: 'c_' + Date.now(),
-          areaId: task.areaId,
-          text: task.text,
-          note: task.note,
-          createdAt: formatISODate(new Date())
-        });
-        weekData.tasks = weekData.tasks.filter(t => t.id !== id);
-        showToast('Enviada al cajón en la nube', '☁️');
-      }
-      saveStore();
     }
 
     function openAddTaskModalForArea(areaId) {
@@ -1674,26 +1878,25 @@
       document.getElementById('task-edit-id').value = '';
       document.getElementById('task-edit-text').value = '';
       document.getElementById('task-edit-note').value = '';
-      document.getElementById('task-edit-area').value = store.areas[0] ? store.areas[0].id : '';
+      document.getElementById('task-edit-area').value = appState.areas[0] ? appState.areas[0].id : '';
       document.getElementById('task-edit-day').value = dateStr;
       document.getElementById('task-edit-is-cloud').checked = false;
       document.getElementById('btn-delete-task').classList.add('hidden');
       openModal('task-modal');
     }
 
-    function openEditTaskModal(id) {
-      const weekData = getCurrentWeekData();
-      const task = weekData.tasks.find(t => t.id === id);
+    function openEditTaskModal(id, forceUncloud = false) {
+      const task = appState.tasks.find(t => t.id === id);
       if (!task) return;
 
       populateTaskModalSelects();
       document.getElementById('task-modal-title').innerText = 'Editar Acción';
       document.getElementById('task-edit-id').value = task.id;
-      document.getElementById('task-edit-text').value = task.text;
+      document.getElementById('task-edit-text').value = task.title;
       document.getElementById('task-edit-note').value = task.note || '';
-      document.getElementById('task-edit-area').value = task.areaId;
-      document.getElementById('task-edit-day').value = task.date || 'none';
-      document.getElementById('task-edit-is-cloud').checked = false;
+      document.getElementById('task-edit-area').value = task.area_id || '';
+      document.getElementById('task-edit-day').value = task.scheduled_date || 'none';
+      document.getElementById('task-edit-is-cloud').checked = forceUncloud ? false : !!task.is_cloud;
       document.getElementById('btn-delete-task').classList.remove('hidden');
       openModal('task-modal');
     }
@@ -1701,7 +1904,7 @@
     function populateTaskModalSelects() {
       const areaSelect = document.getElementById('task-edit-area');
       areaSelect.innerHTML = '';
-      store.areas.forEach(a => {
+      appState.areas.forEach(a => {
         const opt = document.createElement('option');
         opt.value = a.id;
         opt.innerText = `${a.emoji} ${a.name}`;
@@ -1726,78 +1929,75 @@
       }
     }
 
-    function handleTaskSubmit(e) {
+    async function handleTaskSubmit(e) {
       e.preventDefault();
+      if (!currentUser) return;
+
       const id = document.getElementById('task-edit-id').value;
-      const text = document.getElementById('task-edit-text').value.trim();
-      const areaId = document.getElementById('task-edit-area').value;
-      const date = document.getElementById('task-edit-day').value;
+      const title = document.getElementById('task-edit-text').value.trim();
+      const areaId = document.getElementById('task-edit-area').value || null;
+      const dayVal = document.getElementById('task-edit-day').value;
       const note = document.getElementById('task-edit-note').value.trim();
-      const isCloud = document.getElementById('task-edit-is-cloud').checked;
+      let isCloud = document.getElementById('task-edit-is-cloud').checked;
 
-      if (!text) return;
+      if (!title) return;
 
-      if (isCloud) {
-        if (!store.cloudTasks) store.cloudTasks = [];
-        store.cloudTasks.push({
-          id: 'c_' + Date.now(),
-          areaId,
-          text,
-          note,
-          createdAt: formatISODate(new Date())
-        });
-        if (id) {
-          const weekData = getCurrentWeekData();
-          weekData.tasks = weekData.tasks.filter(t => t.id !== id);
+      // Si se asigna una fecha concreta, deja de estar en la nube automáticamente
+      const scheduledDate = (dayVal && dayVal !== 'none') ? dayVal : null;
+      if (scheduledDate) isCloud = false;
+
+      let taskObj;
+      if (id) {
+        taskObj = appState.tasks.find(t => t.id === id);
+        if (taskObj) {
+          taskObj.title = title;
+          taskObj.area_id = areaId;
+          taskObj.scheduled_date = scheduledDate;
+          taskObj.note = note;
+          taskObj.is_cloud = isCloud;
         }
-        showToast('Enviada a la nube ☁️', '✨');
       } else {
-        const weekData = getCurrentWeekData();
-        if (id) {
-          const task = weekData.tasks.find(t => t.id === id);
-          if (task) {
-            task.text = text;
-            task.areaId = areaId;
-            task.date = date;
-            task.note = note;
-          }
-          if (date && date !== 'none') {
-            Object.keys(store.weeks).forEach(wKey => {
-              if (wKey !== formatISODate(currentMonday)) {
-                store.weeks[wKey].tasks = store.weeks[wKey].tasks.filter(t => t.id !== id);
-              }
-            });
-          }
-        } else {
-          weekData.tasks.push({
-            id: 't_' + Date.now(),
-            areaId,
-            text,
-            date,
-            done: false,
-            note
-          });
-        }
+        taskObj = {
+          id: generateUUID(),
+          user_id: currentUser.id,
+          area_id: areaId,
+          title,
+          note,
+          scheduled_date: scheduledDate,
+          is_cloud: isCloud,
+          done: false,
+          completed_at: null,
+          created_at: new Date().toISOString()
+        };
+        appState.tasks.push(taskObj);
       }
 
       closeModal('task-modal');
-      saveStore();
-    }
-
-    function handleDeleteTask() {
-      const id = document.getElementById('task-edit-id').value;
-      if (id && confirm('¿Eliminar esta tarea definitivamente?')) {
-        Object.keys(store.weeks).forEach(wKey => {
-          store.weeks[wKey].tasks = store.weeks[wKey].tasks.filter(t => t.id !== id);
-        });
-        closeModal('task-modal');
-        saveStore();
-        showToast('Tarea eliminada', '🗑️');
+      if (taskObj) {
+        await syncOpNow({ table: 'tasks', action: 'upsert', key: taskObj.id, payload: taskObj });
+        showToast(isCloud ? 'Guardada en la nube ☁️' : 'Tarea guardada', '✓');
       }
     }
 
+    async function handleDeleteTask() {
+      const id = document.getElementById('task-edit-id').value;
+      if (!id) return;
+      if (confirm('¿Eliminar esta tarea definitivamente?')) {
+        closeModal('task-modal');
+        await deleteTaskById(id, false);
+      }
+    }
+
+    async function deleteTaskById(id, fromCloud) {
+      if (fromCloud && !confirm('¿Eliminar esta idea de la nube?')) return;
+      appState.tasks = appState.tasks.filter(t => t.id !== id);
+      await syncOpNow({ table: 'tasks', action: 'delete', key: id });
+      if (fromCloud) renderCloudTasks();
+      showToast('Eliminada', '🗑️');
+    }
+
     // ==========================================
-    // AJUSTES, ÁREAS Y HÁBITOS
+    // 15. AJUSTES: ÁREAS Y HÁBITOS (CON ARCHIVADO)
     // ==========================================
     function openSettingsModal() {
       renderSettingsAreas();
@@ -1809,17 +2009,17 @@
       const container = document.getElementById('settings-areas-list');
       container.innerHTML = '';
 
-      store.areas.forEach((area, index) => {
+      appState.areas.forEach(area => {
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200';
         row.innerHTML = `
           <div class="flex items-center gap-2">
-            <span class="text-base p-1 bg-white rounded border border-stone-200">${area.emoji}</span>
-            <span class="font-bold text-stone-800">${area.name}</span>
+            <span class="text-base p-1 bg-white rounded border border-stone-200">${escapeHtml(area.emoji)}</span>
+            <span class="font-bold text-stone-800">${escapeHtml(area.name)}</span>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="editAreaModal(${index})" class="text-stone-500 hover:text-stone-800 font-bold p-1">✎</button>
-            <button onclick="deleteArea(${index})" class="text-stone-300 hover:text-red-500 font-bold p-1">×</button>
+            <button onclick="editAreaModal('${area.id}')" class="text-stone-500 hover:text-stone-800 font-bold p-1" title="Editar área">✎</button>
+            <button onclick="deleteArea('${area.id}')" class="text-stone-300 hover:text-red-500 font-bold p-1" title="Eliminar área">×</button>
           </div>
         `;
         container.appendChild(row);
@@ -1827,115 +2027,192 @@
     }
 
     function renderSettingsHabits() {
-      const container = document.getElementById('settings-habits-list');
-      container.innerHTML = '';
+      const activeContainer = document.getElementById('settings-habits-list');
+      const archivedSection = document.getElementById('settings-archived-habits-section');
+      const archivedContainer = document.getElementById('settings-archived-habits-list');
 
-      store.habitsConfig.forEach((habit, index) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200';
-        row.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="text-base p-1 bg-white rounded border border-stone-200">${habit.emoji}</span>
-            <span class="font-bold text-stone-800">${habit.name}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="editHabitModal(${index})" class="text-stone-500 hover:text-stone-800 font-bold p-1">✎</button>
-            <button onclick="deleteHabitFromSettings(${index})" class="text-stone-300 hover:text-red-500 font-bold p-1">×</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
+      activeContainer.innerHTML = '';
+      archivedContainer.innerHTML = '';
+
+      const activeHabits = appState.habits.filter(h => !h.archived_at);
+      const archivedHabits = appState.habits.filter(h => !!h.archived_at);
+
+      if (activeHabits.length === 0) {
+        activeContainer.innerHTML = `<p class="text-[11px] text-stone-400 italic">Sin hábitos activos.</p>`;
+      } else {
+        activeHabits.forEach(habit => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2 rounded-xl bg-stone-50 border border-stone-200';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base p-1 bg-white rounded border border-stone-200">${escapeHtml(habit.emoji)}</span>
+              <div class="min-w-0">
+                <span class="font-bold text-stone-800 block truncate">${escapeHtml(habit.name)}</span>
+                <span class="text-[9px] text-stone-400">Desde ${habit.start_date}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="editHabitModal('${habit.id}')" class="text-stone-500 hover:text-stone-800 font-bold p-1" title="Editar">✎</button>
+              <button onclick="archiveHabit('${habit.id}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200" title="Terminar y archivar hábito">Archivar</button>
+            </div>
+          `;
+          activeContainer.appendChild(row);
+        });
+      }
+
+      if (archivedHabits.length > 0) {
+        archivedSection.classList.remove('hidden');
+        archivedHabits.forEach(habit => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2 rounded-xl bg-stone-50/60 border border-stone-200/70 opacity-80';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base">${escapeHtml(habit.emoji)}</span>
+              <div class="min-w-0">
+                <span class="font-bold text-stone-600 block truncate">${escapeHtml(habit.name)}</span>
+                <span class="text-[9px] text-stone-400">${habit.start_date} → ${habit.archived_at}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="reactivateHabit('${habit.id}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200">Reactivar</button>
+              <button onclick="deleteHabitPermanently('${habit.id}')" class="text-stone-300 hover:text-red-500 font-bold p-1" title="Borrar historial">×</button>
+            </div>
+          `;
+          archivedContainer.appendChild(row);
+        });
+      } else {
+        archivedSection.classList.add('hidden');
+      }
     }
 
-    // Modal para Crear/Editar Área
+    // Modal Área
     const AREA_EMOJIS = ['💼', '⚽', '🎵', '🏠', '🐭', '🌻', '📚', '🧘‍♀️', '🎨', '✨', '🍋', '🌿'];
-    function initAreaEmojiChips(selected) {
-      const container = document.getElementById('area-emoji-chips');
-      container.innerHTML = '';
+    const AREA_COLORS = [
+      { bg: '#EFF6FF', border: '#BFDBFE' },
+      { bg: '#F0FDF4', border: '#BBF7D0' },
+      { bg: '#FFF7ED', border: '#FED7AA' },
+      { bg: '#FEFCE8', border: '#FEF08A' },
+      { bg: '#FAF5FF', border: '#E9D5FF' },
+      { bg: '#FFF1F2', border: '#FECDD3' }
+    ];
+
+    function initAreaChips(selectedEmoji, selectedBg) {
+      const eCont = document.getElementById('area-emoji-chips');
+      eCont.innerHTML = '';
       AREA_EMOJIS.forEach(em => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors ${em === selected ? 'bg-amber-200/80 border border-amber-300' : ''}`;
+        btn.className = `p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors ${em === selectedEmoji ? 'bg-amber-200/80 border border-amber-300' : ''}`;
         btn.innerText = em;
         btn.onclick = () => {
           document.getElementById('area-selected-emoji').value = em;
-          Array.from(container.children).forEach(c => c.className = 'p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors');
+          Array.from(eCont.children).forEach(c => c.className = 'p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors');
           btn.className = 'p-1.5 rounded-lg text-center bg-amber-200/80 border border-amber-300';
         };
-        container.appendChild(btn);
+        eCont.appendChild(btn);
+      });
+
+      const cCont = document.getElementById('area-color-chips');
+      cCont.innerHTML = '';
+      AREA_COLORS.forEach(pal => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-7 rounded-lg border-2 transition-transform ${pal.bg === selectedBg ? 'scale-105 ring-2 ring-amber-500' : ''}`;
+        btn.style.backgroundColor = pal.bg;
+        btn.style.borderColor = pal.border;
+        btn.onclick = () => {
+          document.getElementById('area-selected-bg').value = pal.bg;
+          document.getElementById('area-selected-border').value = pal.border;
+          Array.from(cCont.children).forEach(c => c.className = 'h-7 rounded-lg border-2 transition-transform');
+          btn.className = 'h-7 rounded-lg border-2 transition-transform scale-105 ring-2 ring-amber-500';
+        };
+        cCont.appendChild(btn);
       });
     }
 
     function openAddAreaModal() {
+      const nextPal = AREA_COLORS[appState.areas.length % AREA_COLORS.length];
       document.getElementById('area-modal-title').innerText = 'Nueva Área';
-      document.getElementById('area-edit-index').value = '-1';
+      document.getElementById('area-edit-id').value = '';
       document.getElementById('area-input-name').value = '';
       document.getElementById('area-selected-emoji').value = '📌';
-      initAreaEmojiChips('📌');
+      document.getElementById('area-selected-bg').value = nextPal.bg;
+      document.getElementById('area-selected-border').value = nextPal.border;
+      initAreaChips('📌', nextPal.bg);
       openModal('area-modal');
     }
 
-    function editAreaModal(index) {
-      const area = store.areas[index];
+    function editAreaModal(areaId) {
+      const area = appState.areas.find(a => a.id === areaId);
       if (!area) return;
       document.getElementById('area-modal-title').innerText = 'Editar Área';
-      document.getElementById('area-edit-index').value = index;
+      document.getElementById('area-edit-id').value = area.id;
       document.getElementById('area-input-name').value = area.name;
       document.getElementById('area-selected-emoji').value = area.emoji;
-      initAreaEmojiChips(area.emoji);
+      document.getElementById('area-selected-bg').value = area.bg_color;
+      document.getElementById('area-selected-border').value = area.border_color;
+      initAreaChips(area.emoji, area.bg_color);
       openModal('area-modal');
     }
 
-    function saveAreaFromModal() {
-      const idx = parseInt(document.getElementById('area-edit-index').value, 10);
+    async function saveAreaFromModal() {
+      if (!currentUser) return;
+      const id = document.getElementById('area-edit-id').value;
       const name = document.getElementById('area-input-name').value.trim();
       const emoji = document.getElementById('area-selected-emoji').value || '📌';
+      const bgColor = document.getElementById('area-selected-bg').value || '#EFF6FF';
+      const borderColor = document.getElementById('area-selected-border').value || '#BFDBFE';
 
       if (!name) {
         showToast('Escribe el nombre del área', '⚠️');
         return;
       }
 
-      if (idx >= 0 && store.areas[idx]) {
-        store.areas[idx].name = name;
-        store.areas[idx].emoji = emoji;
+      let areaObj;
+      if (id) {
+        areaObj = appState.areas.find(a => a.id === id);
+        if (areaObj) {
+          areaObj.name = name;
+          areaObj.emoji = emoji;
+          areaObj.bg_color = bgColor;
+          areaObj.border_color = borderColor;
+        }
       } else {
-        const pal = [
-          { bg: '#EFF6FF', border: '#BFDBFE' },
-          { bg: '#FDF2F8', border: '#FBCFE8' },
-          { bg: '#F5F3FF', border: '#DDD6FE' },
-          { bg: '#ECFDF5', border: '#A7F3D0' }
-        ][store.areas.length % 4];
-
-        store.areas.push({
-          id: 'area_' + Date.now(),
+        areaObj = {
+          id: generateUUID(),
+          user_id: currentUser.id,
           name,
           emoji,
-          bg: pal.bg,
-          border: pal.border
-        });
+          bg_color: bgColor,
+          border_color: borderColor,
+          sort_order: appState.areas.length
+        };
+        appState.areas.push(areaObj);
       }
 
-      saveStore();
       closeModal('area-modal');
-      renderSettingsAreas();
-      showToast('Área guardada', emoji);
+      if (areaObj) {
+        await syncOpNow({ table: 'areas', action: 'upsert', key: areaObj.id, payload: areaObj });
+        renderSettingsAreas();
+        showToast('Área guardada', emoji);
+      }
     }
 
-    function deleteArea(index) {
-      if (store.areas.length <= 1) {
+    async function deleteArea(areaId) {
+      if (appState.areas.length <= 1) {
         showToast('Debes mantener al menos una área activa', '⚠️');
         return;
       }
-      if (confirm(`¿Eliminar el área "${store.areas[index].name}"?`)) {
-        store.areas.splice(index, 1);
-        saveStore();
+      const area = appState.areas.find(a => a.id === areaId);
+      if (area && confirm(`¿Eliminar el área "${area.name}"?`)) {
+        appState.areas = appState.areas.filter(a => a.id !== areaId);
+        await syncOpNow({ table: 'areas', action: 'delete', key: areaId });
         renderSettingsAreas();
         showToast('Área eliminada', '🗑️');
       }
     }
 
-    // Modal para Crear/Editar Hábito
+    // Modal Hábito + Archivado con vigencia
     const HABIT_EMOJIS = ['💊', '📖', '💧', '🏃‍♀️', '🧘‍♀️', '⭐', '☕', '🛌', '🥗', '🎯', '🥑', '✨'];
     function initHabitEmojiChips(selected) {
       const container = document.getElementById('habit-emoji-chips');
@@ -1956,26 +2233,27 @@
 
     function openAddHabitModal() {
       document.getElementById('habit-modal-title').innerText = 'Nuevo Hábito';
-      document.getElementById('habit-edit-index').value = '-1';
+      document.getElementById('habit-edit-id').value = '';
       document.getElementById('habit-input-name').value = '';
       document.getElementById('habit-selected-emoji').value = '⭐';
       initHabitEmojiChips('⭐');
       openModal('habit-modal');
     }
 
-    function editHabitModal(index) {
-      const habit = store.habitsConfig[index];
+    function editHabitModal(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
       if (!habit) return;
       document.getElementById('habit-modal-title').innerText = 'Editar Hábito';
-      document.getElementById('habit-edit-index').value = index;
+      document.getElementById('habit-edit-id').value = habit.id;
       document.getElementById('habit-input-name').value = habit.name;
       document.getElementById('habit-selected-emoji').value = habit.emoji;
       initHabitEmojiChips(habit.emoji);
       openModal('habit-modal');
     }
 
-    function saveHabitFromModal() {
-      const idx = parseInt(document.getElementById('habit-edit-index').value, 10);
+    async function saveHabitFromModal() {
+      if (!currentUser) return;
+      const id = document.getElementById('habit-edit-id').value;
       const name = document.getElementById('habit-input-name').value.trim();
       const emoji = document.getElementById('habit-selected-emoji').value || '⭐';
 
@@ -1984,39 +2262,86 @@
         return;
       }
 
-      if (idx >= 0 && store.habitsConfig[idx]) {
-        store.habitsConfig[idx].name = name;
-        store.habitsConfig[idx].emoji = emoji;
+      let habitObj;
+      if (id) {
+        habitObj = appState.habits.find(h => h.id === id);
+        if (habitObj) {
+          habitObj.name = name;
+          habitObj.emoji = emoji;
+        }
       } else {
-        store.habitsConfig.push({
-          id: 'h_' + Date.now(),
+        habitObj = {
+          id: generateUUID(),
+          user_id: currentUser.id,
           name,
           emoji,
-          color: '#2A9D8F'
-        });
+          color: '#2A9D8F',
+          start_date: formatISODate(currentMonday),
+          archived_at: null
+        };
+        appState.habits.push(habitObj);
       }
 
-      saveStore();
       closeModal('habit-modal');
-      renderSettingsHabits();
-      showToast('Hábito guardado', emoji);
+      if (habitObj) {
+        await syncOpNow({ table: 'habits', action: 'upsert', key: habitObj.id, payload: habitObj });
+        renderSettingsHabits();
+        showToast('Hábito guardado', emoji);
+      }
     }
 
-    function deleteHabitFromSettings(index) {
-      if (confirm(`¿Eliminar el hábito "${store.habitsConfig[index].name}"?`)) {
-        store.habitsConfig.splice(index, 1);
-        saveStore();
+    async function archiveHabit(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (!habit) return;
+
+      // Comprobar si tiene registros en la semana actual
+      const { startISO, endISO } = getWeekBounds();
+      const hasChecksThisWeek = Object.values(appState.habitLogs).some(l =>
+        l.habit_id === habitId && l.completed && l.log_date >= startISO && l.log_date <= endISO
+      );
+
+      if (!confirm(`¿Archivar "${habit.name}"?\n\nSe conservará intacto en el historial de semanas anteriores y dejará de aparecer en futuras semanas.`)) {
+        return;
+      }
+
+      // Si no hay checks esta semana, archivarlo con fecha del día anterior al lunes actual para ocultarlo ya esta semana
+      habit.archived_at = hasChecksThisWeek
+        ? formatISODate(new Date())
+        : formatISODate(addDays(currentMonday, -1));
+
+      await syncOpNow({ table: 'habits', action: 'upsert', key: habit.id, payload: habit });
+      renderSettingsHabits();
+      showToast('Hábito archivado con su historial', '📦');
+    }
+
+    async function reactivateHabit(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      habit.archived_at = null;
+      await syncOpNow({ table: 'habits', action: 'upsert', key: habit.id, payload: habit });
+      renderSettingsHabits();
+      showToast('Hábito reactivado', habit.emoji);
+    }
+
+    async function deleteHabitPermanently(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (habit && confirm(`¿Eliminar "${habit.name}" y TODO su historial pasado definitivamente?`)) {
+        appState.habits = appState.habits.filter(h => h.id !== habitId);
+        Object.keys(appState.habitLogs).forEach(k => {
+          if (k.startsWith(habitId + '__')) delete appState.habitLogs[k];
+        });
+        await syncOpNow({ table: 'habits', action: 'delete', key: habitId });
         renderSettingsHabits();
         showToast('Hábito eliminado', '🗑️');
       }
     }
 
     // ==========================================
-    // EXPORTACIÓN A CALENDARIO (.ICS) Y BACKUP
+    // 16. EXPORTACIÓN A CALENDARIO (.ICS) Y JSON
     // ==========================================
     function exportToCalendarICS() {
-      const weekData = getCurrentWeekData();
-      const datedTasks = weekData.tasks.filter(t => t.date && t.date !== 'none');
+      const weekTasks = getTasksForCurrentWeek();
+      const datedTasks = weekTasks.filter(t => !!t.scheduled_date);
       if (datedTasks.length === 0) {
         showToast('No hay tareas con fecha en esta semana', 'ℹ️');
         return;
@@ -2033,14 +2358,14 @@
       ];
 
       datedTasks.forEach(task => {
-        const cleanDate = task.date.replace(/-/g, '');
-        const area = store.areas.find(a => a.id === task.areaId) || { emoji: '📌', name: 'General' };
+        const cleanDate = task.scheduled_date.replace(/-/g, '');
+        const area = appState.areas.find(a => a.id === task.area_id) || { emoji: '📌', name: 'General' };
 
         ics.push('BEGIN:VEVENT');
         ics.push(`UID:${task.id}@enfoque.app`);
         ics.push(`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`);
         ics.push(`DTSTART;VALUE=DATE:${cleanDate}`);
-        ics.push(`SUMMARY:${area.emoji} ${task.text}`);
+        ics.push(`SUMMARY:${area.emoji} ${task.title}`);
         ics.push(`DESCRIPTION:${task.note || ''}`);
         ics.push('END:VEVENT');
       });
@@ -2060,11 +2385,16 @@
     }
 
     function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const exportObj = {
+        profile: currentUser,
+        exportedAt: new Date().toISOString(),
+        ...appState
+      };
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `semana_${currentUser ? currentUser.id : 'backup'}.json`;
+      a.download = `enfoque_${currentUser ? currentUser.name : 'backup'}_${formatISODate(new Date())}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2073,7 +2403,7 @@
     }
 
     // ==========================================
-    // TOAST NOTIFICATIONS & MODALS
+    // 17. TOAST, MODALES Y RENDER GLOBAL
     // ==========================================
     let toastTimeout = null;
     function showToast(text, icon = '✨') {
@@ -2101,9 +2431,9 @@
     }
 
     function updateMetrics() {
-      const weekData = getCurrentWeekData();
-      const total = weekData.tasks.length;
-      const done = weekData.tasks.filter(t => t.done).length;
+      const weekTasks = getTasksForCurrentWeek();
+      const total = weekTasks.length;
+      const done = weekTasks.filter(t => t.done).length;
       const pct = total === 0 ? 0 : Math.round((done / total) * 100);
 
       document.getElementById('header-progress-text').innerText = `${done}/${total} hechas`;
@@ -2121,7 +2451,7 @@
       updateMetrics();
     }
 
-    // Inicialización al cargar la página
+    // Inicializar al cargar
     checkSession();
   </script>
 </body>
