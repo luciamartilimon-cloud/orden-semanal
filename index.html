@@ -785,8 +785,9 @@
       await retryPendingSync(false);
     }
 
+    let isSyncingQueue = false;
     async function retryPendingSync(manualTrigger = false) {
-      if (!supabaseClient || !currentUser) return;
+      if (!supabaseClient || !currentUser || isSyncingQueue) return;
       const q = getPendingQueue();
       if (q.length === 0) {
         lastSyncError = null;
@@ -795,34 +796,70 @@
         return;
       }
 
+      // Verificar que existe sesión JWT activa antes de escribir
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session || !session.user) {
+        if (manualTrigger) {
+          showToast('Tu sesión expiró, vuelve a iniciar sesión', '🔒');
+          showAuthScreen();
+        }
+        return;
+      }
+
+      isSyncingQueue = true;
       updateSyncBadge('syncing');
       const remaining = [];
       let encounteredError = null;
 
-      for (const op of q) {
-        try {
-          const { error } = await executeSupabaseOp(op);
-          if (error) {
-            encounteredError = error.message || JSON.stringify(error);
+      try {
+        for (const op of q) {
+          try {
+            let { error } = await executeSupabaseOp(op);
+            // Si falta la fila de perfil por FK (23503), crearla y reintentar
+            if (error && error.code === '23503') {
+              await supabaseClient.from('profiles').upsert({
+                id: currentUser.id,
+                email: currentUser.email,
+                name: currentUser.name,
+                emoji: currentUser.emoji,
+                updated_at: new Date().toISOString()
+              });
+              if (appState.areas.length > 0) {
+                await supabaseClient.from('areas').upsert(appState.areas);
+              }
+              const retryRes = await executeSupabaseOp(op);
+              error = retryRes.error;
+            }
+            if (error) {
+              encounteredError = error.message || JSON.stringify(error);
+              remaining.push(op);
+            }
+          } catch (err) {
+            encounteredError = err.message;
             remaining.push(op);
           }
-        } catch (err) {
-          encounteredError = err.message;
-          remaining.push(op);
         }
+      } finally {
+        isSyncingQueue = false;
       }
 
       lastSyncError = encounteredError;
       setPendingQueue(remaining);
 
       if (encounteredError && manualTrigger) {
-        alert('No se pudo guardar en Supabase: ' + encounteredError + '\n\nAsegúrate de haber ejecutado el SQL de las tablas en tu proyecto Supabase.');
+        alert('No se pudo guardar en Supabase: ' + encounteredError + '\n\nEjecuta el SQL actualizado (con permisos GRANT) en tu proyecto Supabase.');
       } else if (!encounteredError && manualTrigger) {
         showToast('¡Cambios guardados en Supabase!', '☁️');
       }
     }
 
     window.addEventListener('online', () => retryPendingSync(false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') retryPendingSync(false);
+    });
+    setInterval(() => {
+      if (getPendingQueue().length > 0) retryPendingSync(false);
+    }, 12000);
 
     // ==========================================
     // 3. INICIALIZACIÓN DE SUPABASE Y SESIÓN
@@ -913,9 +950,13 @@
         }
       });
 
-      const { data: { session } } = await supabaseClient.auth.getSession();
+      const { data: { session }, error: sessErr } = await supabaseClient.auth.getSession();
       if (session && session.user) {
         await hydrateFromSupabase(session.user);
+      } else if (!sessErr) {
+        // No hay sesión JWT activa en Supabase: pedir login para poder guardar en la nube
+        currentUser = null;
+        showAuthScreen();
       } else if (!currentUser) {
         showAuthScreen();
       }

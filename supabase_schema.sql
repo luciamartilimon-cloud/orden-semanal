@@ -3,6 +3,9 @@
 -- Script idempotente: puedes ejecutarlo varias veces sin errores.
 -- ============================================================================
 
+-- Permisos de esquema para roles de Supabase
+grant usage on schema public to anon, authenticated;
+
 -- 1. PERFILES DE USUARIO
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -14,6 +17,7 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles enable row level security;
+grant select, insert, update, delete on public.profiles to authenticated;
 
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles
@@ -42,6 +46,7 @@ create table if not exists public.areas (
 
 create index if not exists idx_areas_user_id on public.areas(user_id);
 alter table public.areas enable row level security;
+grant select, insert, update, delete on public.areas to authenticated;
 
 drop policy if exists "areas_all_own" on public.areas;
 create policy "areas_all_own" on public.areas
@@ -62,6 +67,7 @@ create table if not exists public.habits (
 
 create index if not exists idx_habits_user_id on public.habits(user_id);
 alter table public.habits enable row level security;
+grant select, insert, update, delete on public.habits to authenticated;
 
 drop policy if exists "habits_all_own" on public.habits;
 create policy "habits_all_own" on public.habits
@@ -81,6 +87,7 @@ create table if not exists public.habit_logs (
 
 create index if not exists idx_habit_logs_user_date on public.habit_logs(user_id, log_date);
 alter table public.habit_logs enable row level security;
+grant select, insert, update, delete on public.habit_logs to authenticated;
 
 drop policy if exists "habit_logs_all_own" on public.habit_logs;
 create policy "habit_logs_all_own" on public.habit_logs
@@ -104,6 +111,7 @@ create table if not exists public.tasks (
 create index if not exists idx_tasks_user_id on public.tasks(user_id);
 create index if not exists idx_tasks_user_date on public.tasks(user_id, scheduled_date);
 alter table public.tasks enable row level security;
+grant select, insert, update, delete on public.tasks to authenticated;
 
 drop policy if exists "tasks_all_own" on public.tasks;
 create policy "tasks_all_own" on public.tasks
