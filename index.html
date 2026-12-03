@@ -192,9 +192,9 @@
   </section>
 
   <!-- ========================================== -->
-  <!-- 4. SELECTOR DE VISTAS (TRES PESTAÑAS)      -->
+  <!-- 4. SELECTOR DE VISTAS (CUATRO PESTAÑAS)    -->
   <!-- ========================================== -->
-  <div class="grid grid-cols-3 gap-1.5 bg-[#EFE9DF] p-1 rounded-xl mb-3 text-xs font-bold">
+  <div class="grid grid-cols-4 gap-1 bg-[#EFE9DF] p-1 rounded-xl mb-3 text-[11px] font-bold">
     <button id="tab-btn-areas" onclick="switchView('areas')" class="py-2 rounded-lg bg-white text-stone-900 shadow-xs flex items-center justify-center gap-1 transition-all">
       <span>🗺️</span>
       <span>Áreas</span>
@@ -202,6 +202,10 @@
     <button id="tab-btn-week" onclick="switchView('week')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
       <span>📅</span>
       <span>Semana</span>
+    </button>
+    <button id="tab-btn-metas" onclick="switchView('metas')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
+      <span>👩‍🚀</span>
+      <span>Metas</span>
     </button>
     <button id="tab-btn-recap" onclick="switchView('recap')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
       <span>🏆</span>
@@ -224,7 +228,14 @@
   </main>
 
   <!-- ========================================== -->
-  <!-- 7. VISTA C: HISTORIAL DE LOGROS & RECAP    -->
+  <!-- 7. VISTA C: METAS MEDIO / LARGO PLAZO      -->
+  <!-- ========================================== -->
+  <main id="view-metas" class="space-y-3 flex-1 hidden">
+    <div id="metas-container" class="space-y-3"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 8. VISTA D: HISTORIAL DE LOGROS & RECAP    -->
   <!-- ========================================== -->
   <main id="view-recap" class="space-y-3 flex-1 hidden">
     <div id="recap-container" class="space-y-3"></div>
@@ -595,6 +606,11 @@
         <div class="grid grid-cols-6 gap-1 text-lg p-1 bg-stone-50 rounded-xl border border-stone-200" id="habit-emoji-chips"></div>
         <input type="hidden" id="habit-selected-emoji" value="⭐">
       </div>
+      <div>
+        <label class="block font-bold text-stone-600 mb-1">Color del hábito</label>
+        <div class="grid grid-cols-6 gap-1.5" id="habit-color-chips"></div>
+        <input type="hidden" id="habit-selected-color" value="#2A9D8F">
+      </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
         <button type="button" onclick="closeModal('habit-modal')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-stone-600 font-bold">Cancelar</button>
         <button type="button" onclick="saveHabitFromModal()" class="px-4 py-1.5 rounded-xl bg-amber-500 text-white font-bold">Guardar</button>
@@ -630,6 +646,18 @@
         const v = c === 'x' ? r : (r & 0x3 | 0x8);
         return v.toString(16);
       });
+    }
+
+    function hexToRgba(hex, alpha) {
+      if (!hex || !hex.startsWith('#')) return `rgba(42, 157, 143, ${alpha})`;
+      let clean = hex.slice(1);
+      if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+      const num = parseInt(clean, 16);
+      if (isNaN(num)) return `rgba(42, 157, 143, ${alpha})`;
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
     function escapeHtml(str) {
@@ -1297,14 +1325,17 @@
       activeView = view;
       document.getElementById('view-areas').classList.toggle('hidden', view !== 'areas');
       document.getElementById('view-week').classList.toggle('hidden', view !== 'week');
+      document.getElementById('view-metas').classList.toggle('hidden', view !== 'metas');
       document.getElementById('view-recap').classList.toggle('hidden', view !== 'recap');
 
-      document.getElementById('week-nav-bar').classList.toggle('hidden', view === 'recap');
-      document.getElementById('habits-section').classList.toggle('hidden', view === 'recap');
+      const hideWeeklyChrome = (view === 'recap' || view === 'metas');
+      document.getElementById('week-nav-bar').classList.toggle('hidden', hideWeeklyChrome);
+      document.getElementById('habits-section').classList.toggle('hidden', hideWeeklyChrome);
 
       const tabs = {
         areas: document.getElementById('tab-btn-areas'),
         week: document.getElementById('tab-btn-week'),
+        metas: document.getElementById('tab-btn-metas'),
         recap: document.getElementById('tab-btn-recap')
       };
 
@@ -1318,6 +1349,8 @@
 
       if (view === 'recap') {
         renderRecapView();
+      } else if (view === 'metas') {
+        renderMetasView();
       }
     }
 
@@ -1365,6 +1398,7 @@
       }
 
       weekHabits.forEach(habit => {
+        const habitColor = habit.color || '#2A9D8F';
         let doneCount = 0;
         let daysHtml = '';
 
@@ -1374,23 +1408,28 @@
           const isDone = !!(log && log.completed);
           if (isDone) doneCount++;
 
-          const bg = isDone
-            ? 'bg-emerald-600 text-white shadow-2xs'
-            : 'bg-white text-stone-500 border border-stone-200 hover:bg-stone-100';
+          const btnClass = isDone
+            ? 'text-white shadow-2xs border'
+            : 'bg-white/90 text-stone-600 border border-stone-200/80 hover:bg-white';
+          const btnStyle = isDone
+            ? `background-color: ${habitColor}; border-color: ${habitColor};`
+            : '';
 
           daysHtml += `
-            <button onclick="toggleHabitDay('${habit.id}', '${dayISO}')" class="habit-day-btn ${bg}" title="${DAY_NAMES[dIdx]} ${dayISO}">
+            <button onclick="toggleHabitDay('${habit.id}', '${dayISO}')" class="habit-day-btn ${btnClass}" style="${btnStyle}" title="${DAY_NAMES[dIdx]} ${dayISO}">
               ${DAY_INITIALS[dIdx]}
             </button>
           `;
         }
 
         const archivedBadge = habit.archived_at
-          ? `<span class="text-[9px] font-bold bg-stone-200 text-stone-600 px-1.5 py-0.2 rounded">Archivado</span>`
+          ? `<span class="text-[9px] font-bold bg-white/80 text-stone-600 px-1.5 py-0.2 rounded border border-stone-200">Archivado</span>`
           : '';
 
         const card = document.createElement('div');
-        card.className = 'p-2 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-col gap-1.5';
+        card.className = 'p-2.5 rounded-xl border flex flex-col gap-1.5 transition-colors';
+        card.style.backgroundColor = hexToRgba(habitColor, 0.12);
+        card.style.borderColor = hexToRgba(habitColor, 0.35);
         card.innerHTML = `
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-1.5 font-bold text-stone-800">
@@ -1784,6 +1823,200 @@
         ${listHtml}
       `;
       container.appendChild(victoriesCard);
+
+      // Calendario mensual de frecuencia de hábitos por colores
+      const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const monthStartISO = `${monthPrefix}-01`;
+      const monthEndISO = `${monthPrefix}-${String(daysInMonth).padStart(2, '0')}`;
+      const firstDayWeekday = (new Date(targetYear, targetMonth, 1).getDay() + 6) % 7; // 0 = Lunes
+
+      const activeMonthHabits = appState.habits.filter(h => {
+        const startsBeforeEnd = !h.start_date || h.start_date <= monthEndISO;
+        const activeInMonth = !h.archived_at || h.archived_at >= monthStartISO;
+        return startsBeforeEnd && activeInMonth;
+      });
+
+      const habitsCalCard = document.createElement('div');
+      habitsCalCard.className = 'bg-white rounded-2xl p-4 card-border space-y-3';
+
+      if (activeMonthHabits.length === 0) {
+        habitsCalCard.innerHTML = `
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Calendario de Hábitos</h4>
+          <p class="text-xs text-stone-400 italic py-2 text-center">No hubo hábitos registrados en ${monthTitle}.</p>
+        `;
+      } else {
+        let calHtml = `
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Calendario de Hábitos</h4>
+            <span class="text-[10px] font-bold text-stone-400">${monthTitle}</span>
+          </div>
+          <div class="space-y-3">
+        `;
+
+        activeMonthHabits.forEach(habit => {
+          const habitColor = habit.color || '#2A9D8F';
+          let completedInMonth = 0;
+          let activeDaysInMonth = 0;
+          let gridCells = '';
+
+          DAY_INITIALS.forEach(dInit => {
+            gridCells += `<div class="text-[9px] font-extrabold text-stone-400 text-center pb-0.5">${dInit}</div>`;
+          });
+
+          for (let empty = 0; empty < firstDayWeekday; empty++) {
+            gridCells += `<div></div>`;
+          }
+
+          for (let day = 1; day <= daysInMonth; day++) {
+            const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+            const log = appState.habitLogs[`${habit.id}__${iso}`];
+            const isDone = !!(log && log.completed);
+            const inRange = (!habit.start_date || iso >= habit.start_date) && (!habit.archived_at || iso <= habit.archived_at);
+
+            if (inRange) activeDaysInMonth++;
+            if (isDone) completedInMonth++;
+
+            if (isDone) {
+              gridCells += `<div class="h-6 rounded-md flex items-center justify-center text-[10px] font-black text-white shadow-2xs" style="background-color: ${habitColor};" title="${iso}: Cumplido">${day}</div>`;
+            } else if (inRange) {
+              gridCells += `<div class="h-6 rounded-md flex items-center justify-center text-[10px] font-semibold bg-white/85 text-stone-500 border border-stone-200/70" title="${iso}">${day}</div>`;
+            } else {
+              gridCells += `<div class="h-6 rounded-md flex items-center justify-center text-[10px] text-stone-300 opacity-40" title="${iso}">${day}</div>`;
+            }
+          }
+
+          const freqPct = activeDaysInMonth === 0 ? 0 : Math.round((completedInMonth / activeDaysInMonth) * 100);
+
+          calHtml += `
+            <div class="p-3 rounded-2xl border space-y-2" style="background-color: ${hexToRgba(habitColor, 0.09)}; border-color: ${hexToRgba(habitColor, 0.30)};">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-1.5 font-extrabold text-stone-800">
+                  <span class="text-base">${escapeHtml(habit.emoji)}</span>
+                  <span>${escapeHtml(habit.name)}</span>
+                </div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full text-white" style="background-color: ${habitColor};">
+                  ${completedInMonth}/${activeDaysInMonth || daysInMonth} días · ${freqPct}%
+                </span>
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${gridCells}
+              </div>
+            </div>
+          `;
+        });
+
+        calHtml += `</div>`;
+        habitsCalCard.innerHTML = calHtml;
+      }
+
+      container.appendChild(habitsCalCard);
+    }
+
+    // ==========================================
+    // 12B. RENDER: VISTA METAS MEDIO/LARGO PLAZO 👩‍🚀
+    // ==========================================
+    function renderMetasView() {
+      const container = document.getElementById('metas-container');
+      container.innerHTML = '';
+
+      const areaOptions = appState.areas.map(a =>
+        `<option value="${a.id}">${escapeHtml(a.emoji)} ${escapeHtml(a.name)}</option>`
+      ).join('');
+
+      const formCard = document.createElement('div');
+      formCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
+      formCard.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">👩‍🚀</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-stone-900">Metas a Medio y Largo Plazo</h3>
+            <p class="text-[10px] text-stone-500">Grandes ideas y proyectos que orbitan en tu nube hasta que bajan a una fecha</p>
+          </div>
+        </div>
+        <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-100 space-y-2">
+          <input type="text" id="metas-input-text" placeholder="Ej: Viaje de verano, máster, proyecto personal..." class="w-full p-2.5 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="metas-input-area" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">${areaOptions}</select>
+            <input type="text" id="metas-input-note" placeholder="Horizonte o nota (ej: Q1 2027)" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+          </div>
+          <button onclick="handleAddMetaFromTab()" class="w-full py-2 bg-sky-600 hover:bg-sky-700 active:scale-98 text-white font-bold text-xs rounded-xl shadow-xs transition-all">
+            + Lanzar meta a la nube ☁️
+          </button>
+        </div>
+      `;
+      container.appendChild(formCard);
+
+      const list = getCloudTasks();
+      const listCard = document.createElement('div');
+      listCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2';
+
+      if (list.length === 0) {
+        listCard.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-4">Aún no tienes metas grandes en órbita. ¡Añade la primera arriba!</p>`;
+      } else {
+        let itemsHtml = `<div class="flex items-center justify-between mb-1"><h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">En órbita (${list.length})</h4></div><div class="space-y-2">`;
+        list.forEach(item => {
+          const area = appState.areas.find(a => a.id === item.area_id) || { emoji: '📌', name: 'General', bg_color: '#F5F5F4', border_color: '#E7E5E4' };
+          itemsHtml += `
+            <div class="p-2.5 rounded-2xl border flex items-start justify-between gap-2" style="background-color: ${area.bg_color || '#FAF7F2'}; border-color: ${area.border_color || '#EBE4DA'};">
+              <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditTaskModal('${item.id}')">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTaskDone('${item.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
+                <div class="flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm">${escapeHtml(area.emoji)}</span>
+                    <span class="font-bold text-xs ${item.done ? 'line-through text-stone-400' : 'text-stone-800'}">${escapeHtml(item.title)}</span>
+                  </div>
+                  ${item.note ? `<span class="text-[10px] text-stone-600 block pl-5">${escapeHtml(item.note)}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditTaskModal('${item.id}', true)" class="text-[10px] bg-white border border-stone-200 text-amber-800 font-bold px-2 py-1 rounded-lg hover:bg-amber-50 active:scale-95 transition-all shadow-2xs" title="Bajar a una fecha concreta">
+                  Poner fecha 📅
+                </button>
+                <button onclick="deleteTaskById('${item.id}', false)" class="text-stone-400 hover:text-red-500 font-bold p-1 text-sm" title="Eliminar">
+                  ×
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        itemsHtml += `</div>`;
+        listCard.innerHTML = itemsHtml;
+      }
+      container.appendChild(listCard);
+    }
+
+    async function handleAddMetaFromTab() {
+      if (!currentUser) return;
+      const textInput = document.getElementById('metas-input-text');
+      const noteInput = document.getElementById('metas-input-note');
+      const areaInput = document.getElementById('metas-input-area');
+      const title = textInput.value.trim();
+      const note = noteInput.value.trim();
+      const areaId = areaInput.value || (appState.areas[0] ? appState.areas[0].id : null);
+
+      if (!title) {
+        showToast('Escribe el nombre de tu meta', '⚠️');
+        return;
+      }
+
+      const newTask = {
+        id: generateUUID(),
+        user_id: currentUser.id,
+        area_id: areaId,
+        title,
+        note,
+        scheduled_date: null,
+        is_cloud: true,
+        done: false,
+        completed_at: null,
+        created_at: new Date().toISOString()
+      };
+
+      appState.tasks.push(newTask);
+      textInput.value = '';
+      noteInput.value = '';
+      await syncOpNow({ table: 'tasks', action: 'upsert', key: newTask.id, payload: newTask });
+      showToast('Meta lanzada a la nube 👩‍🚀', '✨');
     }
 
     function navigateRecapMonth(delta) {
@@ -2253,15 +2486,17 @@
       }
     }
 
-    // Modal Hábito + Archivado con vigencia
+    // Modal Hábito + Colores + Archivado con vigencia
     const HABIT_EMOJIS = ['💊', '📖', '💧', '🏃‍♀️', '🧘‍♀️', '⭐', '☕', '🛌', '🥗', '🎯', '🥑', '✨'];
-    function initHabitEmojiChips(selected) {
+    const HABIT_COLORS = ['#2A9D8F', '#E76F51', '#C68726', '#457B9D', '#9B5DE5', '#A82C29'];
+
+    function initHabitChips(selectedEmoji, selectedColor) {
       const container = document.getElementById('habit-emoji-chips');
       container.innerHTML = '';
       HABIT_EMOJIS.forEach(em => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors ${em === selected ? 'bg-amber-200/80 border border-amber-300' : ''}`;
+        btn.className = `p-1.5 rounded-lg text-center hover:bg-amber-100 transition-colors ${em === selectedEmoji ? 'bg-amber-200/80 border border-amber-300' : ''}`;
         btn.innerText = em;
         btn.onclick = () => {
           document.getElementById('habit-selected-emoji').value = em;
@@ -2270,25 +2505,44 @@
         };
         container.appendChild(btn);
       });
+
+      const cCont = document.getElementById('habit-color-chips');
+      cCont.innerHTML = '';
+      HABIT_COLORS.forEach(col => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-7 rounded-lg border-2 border-white shadow-xs transition-transform ${col === selectedColor ? 'scale-105 ring-2 ring-stone-800' : ''}`;
+        btn.style.backgroundColor = col;
+        btn.onclick = () => {
+          document.getElementById('habit-selected-color').value = col;
+          Array.from(cCont.children).forEach(c => c.className = 'h-7 rounded-lg border-2 border-white shadow-xs transition-transform');
+          btn.className = 'h-7 rounded-lg border-2 border-white shadow-xs transition-transform scale-105 ring-2 ring-stone-800';
+        };
+        cCont.appendChild(btn);
+      });
     }
 
     function openAddHabitModal() {
+      const nextColor = HABIT_COLORS[appState.habits.length % HABIT_COLORS.length];
       document.getElementById('habit-modal-title').innerText = 'Nuevo Hábito';
       document.getElementById('habit-edit-id').value = '';
       document.getElementById('habit-input-name').value = '';
       document.getElementById('habit-selected-emoji').value = '⭐';
-      initHabitEmojiChips('⭐');
+      document.getElementById('habit-selected-color').value = nextColor;
+      initHabitChips('⭐', nextColor);
       openModal('habit-modal');
     }
 
     function editHabitModal(habitId) {
       const habit = appState.habits.find(h => h.id === habitId);
       if (!habit) return;
+      const color = habit.color || '#2A9D8F';
       document.getElementById('habit-modal-title').innerText = 'Editar Hábito';
       document.getElementById('habit-edit-id').value = habit.id;
       document.getElementById('habit-input-name').value = habit.name;
       document.getElementById('habit-selected-emoji').value = habit.emoji;
-      initHabitEmojiChips(habit.emoji);
+      document.getElementById('habit-selected-color').value = color;
+      initHabitChips(habit.emoji, color);
       openModal('habit-modal');
     }
 
@@ -2297,6 +2551,7 @@
       const id = document.getElementById('habit-edit-id').value;
       const name = document.getElementById('habit-input-name').value.trim();
       const emoji = document.getElementById('habit-selected-emoji').value || '⭐';
+      const color = document.getElementById('habit-selected-color').value || '#2A9D8F';
 
       if (!name) {
         showToast('Escribe el nombre del hábito', '⚠️');
@@ -2309,6 +2564,7 @@
         if (habitObj) {
           habitObj.name = name;
           habitObj.emoji = emoji;
+          habitObj.color = color;
         }
       } else {
         habitObj = {
@@ -2316,7 +2572,7 @@
           user_id: currentUser.id,
           name,
           emoji,
-          color: '#2A9D8F',
+          color,
           start_date: formatISODate(currentMonday),
           archived_at: null
         };
@@ -2488,6 +2744,8 @@
       renderWeekView();
       if (activeView === 'recap') {
         renderRecapView();
+      } else if (activeView === 'metas') {
+        renderMetasView();
       }
       updateMetrics();
     }
