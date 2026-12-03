@@ -143,10 +143,15 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Botón Cajón en la Nube (Metas a largo plazo) -->
-        <button onclick="openCloudModal()" class="h-9 px-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 active:scale-95 flex items-center gap-1 text-xs font-bold transition-all shadow-2xs" title="Metas en la nube">
-          <span>☁️</span>
-          <span id="cloud-badge-count" class="text-[10px] bg-sky-200/80 text-sky-900 px-1.5 py-0.2 rounded-full font-black">0</span>
+        <!-- Botón Astronauta (Metas a medio/largo plazo) -->
+        <button id="header-btn-metas" onclick="switchView('metas')" class="h-9 px-2 rounded-xl bg-stone-50 border border-[#EBE4DA] text-stone-700 hover:bg-sky-50 active:scale-95 flex items-center gap-1 text-sm font-bold transition-all" title="Metas a medio y largo plazo">
+          <span>👩‍🚀</span>
+          <span id="cloud-badge-count" class="text-[10px] bg-sky-100 text-sky-900 px-1.5 py-0.2 rounded-full font-black">0</span>
+        </button>
+
+        <!-- Botón Copa (Logros & Calendario de Hábitos) -->
+        <button id="header-btn-recap" onclick="switchView('recap')" class="w-9 h-9 rounded-xl bg-stone-50 border border-[#EBE4DA] text-stone-700 hover:bg-amber-50 active:scale-95 flex items-center justify-center text-base transition-all" title="Logros y Calendario de Hábitos">
+          🏆
         </button>
 
         <!-- Icono de Ajustes -->
@@ -203,13 +208,13 @@
       <span>📅</span>
       <span>Semana</span>
     </button>
-    <button id="tab-btn-metas" onclick="switchView('metas')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
-      <span>👩‍🚀</span>
-      <span>Metas</span>
+    <button id="tab-btn-compra" onclick="switchView('compra')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
+      <span>🛒</span>
+      <span>Compra</span>
     </button>
-    <button id="tab-btn-recap" onclick="switchView('recap')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
-      <span>🏆</span>
-      <span>Logros</span>
+    <button id="tab-btn-deporte" onclick="switchView('deporte')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1 transition-all">
+      <span>🏋️‍♀️</span>
+      <span>Deporte</span>
     </button>
   </div>
 
@@ -225,6 +230,20 @@
   <!-- ========================================== -->
   <main id="view-week" class="space-y-2.5 flex-1 hidden">
     <div id="week-days-container" class="space-y-2"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 6B. VISTA: LISTA DE LA COMPRA 🛒           -->
+  <!-- ========================================== -->
+  <main id="view-compra" class="space-y-3 flex-1 hidden">
+    <div id="compra-container" class="space-y-3"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 6C. VISTA: DEPORTE & GIMNASIO 🏋️‍♀️          -->
+  <!-- ========================================== -->
+  <main id="view-deporte" class="space-y-3 flex-1 hidden">
+    <div id="deporte-container" class="space-y-2.5"></div>
   </main>
 
   <!-- ========================================== -->
@@ -619,6 +638,52 @@
   </div>
 
   <!-- ========================================== -->
+  <!-- MODAL: AÑADIR / EDITAR ENTRENO (DEPORTE)   -->
+  <!-- ========================================== -->
+  <div id="workout-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 card-border space-y-3 shadow-xl max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+        <h3 id="workout-modal-title" class="font-extrabold text-stone-800 text-sm">Nuevo Entreno</h3>
+        <button onclick="closeModal('workout-modal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold">×</button>
+      </div>
+
+      <form onsubmit="handleWorkoutSubmit(event)" class="space-y-3">
+        <input type="hidden" id="workout-edit-id" value="">
+        <input type="hidden" id="workout-edit-date" value="">
+
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">Actividad o sesión *</label>
+          <input type="text" id="workout-input-title" required placeholder="Ej: Gimnasio · Pierna / Salir a correr" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800 text-sm">
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">Notas (series de carrera, sensaciones...)</label>
+          <input type="text" id="workout-input-notes" placeholder="Ej: Series 4x400m / 30 min suave" class="w-full p-2.5 rounded-xl border border-stone-200 text-stone-800">
+        </div>
+
+        <!-- Lista de ejercicios (Series / Reps / Peso) -->
+        <div class="space-y-2 pt-2 border-t border-stone-100">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-stone-600 uppercase tracking-wider text-[10px]">Ejercicios (Gimnasio)</span>
+            <button type="button" onclick="addExerciseRowToModal()" class="text-xs font-bold text-amber-700 hover:underline">+ Añadir ejercicio</button>
+          </div>
+          <div id="workout-exercises-list" class="space-y-1.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+          <button type="button" id="btn-delete-workout" onclick="handleDeleteWorkout()" class="text-red-500 font-bold hover:underline hidden">
+            Eliminar
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('workout-modal')" class="px-3 py-2 rounded-xl border border-stone-200 text-stone-600 font-bold">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
   <!-- NOTIFICACIÓN TOAST FLOTANTE                -->
   <!-- ========================================== -->
   <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-900/90 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold backdrop-blur-sm toast-hidden">
@@ -705,11 +770,15 @@
 
     // Estado en memoria (espejo exacto de las tablas de Supabase)
     let appState = {
-      areas: [],       // { id, user_id, name, emoji, bg_color, border_color, sort_order }
-      habits: [],      // { id, user_id, name, emoji, color, start_date, archived_at }
-      habitLogs: {},   // key `${habit_id}__${log_date}` -> { id, user_id, habit_id, log_date, completed }
-      tasks: []        // { id, user_id, area_id, title, note, scheduled_date, is_cloud, done, completed_at, created_at }
+      areas: [],         // { id, user_id, name, emoji, bg_color, border_color, sort_order }
+      habits: [],        // { id, user_id, name, emoji, color, start_date, archived_at }
+      habitLogs: {},     // key `${habit_id}__${log_date}` -> { id, user_id, habit_id, log_date, completed }
+      tasks: [],         // { id, user_id, area_id, title, note, image_url, scheduled_date, is_cloud, done, completed_at, created_at }
+      shoppingItems: [], // { id, user_id, name, checked, checked_at, created_at }
+      workouts: []       // { id, user_id, workout_date, title, notes, exercises: [], done, created_at }
     };
+    let showWeekendWorkouts = false;
+    let pendingMetaPhotoDataUrl = null;
 
     function getLocalStateKey(uid) { return `enfoque_v3_state_${uid}`; }
     function getLocalProfileKey(uid) { return `enfoque_v3_profile_${uid}`; }
@@ -737,6 +806,8 @@
           if (!appState.habits) appState.habits = [];
           if (!appState.habitLogs) appState.habitLogs = {};
           if (!appState.tasks) appState.tasks = [];
+          if (!appState.shoppingItems) appState.shoppingItems = [];
+          if (!appState.workouts) appState.workouts = [];
           return true;
         }
       } catch (e) {}
@@ -971,7 +1042,7 @@
           }
           localStorage.removeItem('enfoque_v3_last_uid');
           currentUser = null;
-          appState = { areas: [], habits: [], habitLogs: {}, tasks: [] };
+          appState = { areas: [], habits: [], habitLogs: {}, tasks: [], shoppingItems: [], workouts: [] };
           showAuthScreen();
         } else if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session && session.user) {
           await hydrateFromSupabase(session.user);
@@ -1015,12 +1086,14 @@
         }
 
         // Consultar perfil y tablas relacionales en paralelo
-        const [profRes, areasRes, habitsRes, logsRes, tasksRes] = await Promise.all([
+        const [profRes, areasRes, habitsRes, logsRes, tasksRes, shopRes, workRes] = await Promise.all([
           supabaseClient.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
           supabaseClient.from('areas').select('*').eq('user_id', authUser.id).order('sort_order', { ascending: true }),
           supabaseClient.from('habits').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true }),
           supabaseClient.from('habit_logs').select('*').eq('user_id', authUser.id),
-          supabaseClient.from('tasks').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true })
+          supabaseClient.from('tasks').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true }),
+          supabaseClient.from('shopping_items').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true }),
+          supabaseClient.from('workouts').select('*').eq('user_id', authUser.id).order('created_at', { ascending: true })
         ]);
 
         // Si hubo error de red o tabla inexistente, NO sobrescribir datos locales
@@ -1066,6 +1139,8 @@
               appState.habitLogs[`${l.habit_id}__${l.log_date}`] = l;
             });
             appState.tasks = tasksRes.data || [];
+            if (!shopRes.error) appState.shoppingItems = shopRes.data || [];
+            if (!workRes.error) appState.workouts = workRes.data || [];
           }
         }
 
@@ -1325,18 +1400,21 @@
       activeView = view;
       document.getElementById('view-areas').classList.toggle('hidden', view !== 'areas');
       document.getElementById('view-week').classList.toggle('hidden', view !== 'week');
+      document.getElementById('view-compra').classList.toggle('hidden', view !== 'compra');
+      document.getElementById('view-deporte').classList.toggle('hidden', view !== 'deporte');
       document.getElementById('view-metas').classList.toggle('hidden', view !== 'metas');
       document.getElementById('view-recap').classList.toggle('hidden', view !== 'recap');
 
-      const hideWeeklyChrome = (view === 'recap' || view === 'metas');
-      document.getElementById('week-nav-bar').classList.toggle('hidden', hideWeeklyChrome);
-      document.getElementById('habits-section').classList.toggle('hidden', hideWeeklyChrome);
+      const showWeekNav = (view === 'areas' || view === 'week' || view === 'deporte');
+      const showHabits = (view === 'areas' || view === 'week');
+      document.getElementById('week-nav-bar').classList.toggle('hidden', !showWeekNav);
+      document.getElementById('habits-section').classList.toggle('hidden', !showHabits);
 
       const tabs = {
         areas: document.getElementById('tab-btn-areas'),
         week: document.getElementById('tab-btn-week'),
-        metas: document.getElementById('tab-btn-metas'),
-        recap: document.getElementById('tab-btn-recap')
+        compra: document.getElementById('tab-btn-compra'),
+        deporte: document.getElementById('tab-btn-deporte')
       };
 
       Object.keys(tabs).forEach(k => {
@@ -1347,11 +1425,20 @@
         }
       });
 
-      if (view === 'recap') {
-        renderRecapView();
-      } else if (view === 'metas') {
-        renderMetasView();
-      }
+      // Resaltar botones de cabecera cuando están activos
+      const hMetas = document.getElementById('header-btn-metas');
+      const hRecap = document.getElementById('header-btn-recap');
+      hMetas.className = view === 'metas'
+        ? 'h-9 px-2 rounded-xl bg-sky-100 border border-sky-300 text-sky-900 active:scale-95 flex items-center gap-1 text-sm font-bold transition-all shadow-2xs'
+        : 'h-9 px-2 rounded-xl bg-stone-50 border border-[#EBE4DA] text-stone-700 hover:bg-sky-50 active:scale-95 flex items-center gap-1 text-sm font-bold transition-all';
+      hRecap.className = view === 'recap'
+        ? 'w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 active:scale-95 flex items-center justify-center text-base transition-all shadow-2xs'
+        : 'w-9 h-9 rounded-xl bg-stone-50 border border-[#EBE4DA] text-stone-700 hover:bg-amber-50 active:scale-95 flex items-center justify-center text-base transition-all';
+
+      if (view === 'recap') renderRecapView();
+      else if (view === 'metas') renderMetasView();
+      else if (view === 'compra') renderCompraView();
+      else if (view === 'deporte') renderDeporteView();
     }
 
     function navigateWeek(delta) {
@@ -1913,8 +2000,45 @@
     }
 
     // ==========================================
-    // 12B. RENDER: VISTA METAS MEDIO/LARGO PLAZO 👩‍🚀
+    // 12B. RENDER: VISTA METAS + GALERÍA VISUAL 👩‍🚀
     // ==========================================
+    function handleMetaPhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 720;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          pendingMetaPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const prev = document.getElementById('metas-photo-preview');
+          const wrap = document.getElementById('metas-photo-preview-wrap');
+          if (prev && wrap) {
+            prev.src = pendingMetaPhotoDataUrl;
+            wrap.classList.remove('hidden');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearMetaPhoto() {
+      pendingMetaPhotoDataUrl = null;
+      const inp = document.getElementById('metas-input-photo');
+      const wrap = document.getElementById('metas-photo-preview-wrap');
+      if (inp) inp.value = '';
+      if (wrap) wrap.classList.add('hidden');
+    }
+
     function renderMetasView() {
       const container = document.getElementById('metas-container');
       container.innerHTML = '';
@@ -1930,31 +2054,77 @@
           <span class="text-2xl">👩‍🚀</span>
           <div>
             <h3 class="text-sm font-extrabold text-stone-900">Metas a Medio y Largo Plazo</h3>
-            <p class="text-[10px] text-stone-500">Grandes ideas y proyectos que orbitan en tu nube hasta que bajan a una fecha</p>
+            <p class="text-[10px] text-stone-500">Tu tablero de visión: añade viajes, proyectos e ideas con foto</p>
           </div>
         </div>
         <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-100 space-y-2">
-          <input type="text" id="metas-input-text" placeholder="Ej: Viaje de verano, máster, proyecto personal..." class="w-full p-2.5 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+          <input type="text" id="metas-input-text" placeholder="Ej: Viaje a Italia, máster, proyecto..." class="w-full p-2.5 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
           <div class="grid grid-cols-2 gap-1.5">
             <select id="metas-input-area" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">${areaOptions}</select>
-            <input type="text" id="metas-input-note" placeholder="Horizonte o nota (ej: Q1 2027)" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+            <input type="text" id="metas-input-note" placeholder="Horizonte / nota (ej: Verano)" class="p-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500">
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 py-1.5 px-3 rounded-xl bg-white border border-sky-200 text-sky-800 font-bold text-[11px] cursor-pointer hover:bg-sky-100/50 text-center">
+              📷 Añadir foto de portada
+              <input type="file" id="metas-input-photo" accept="image/*" class="hidden" onchange="handleMetaPhotoSelect(event)">
+            </label>
+          </div>
+          <div id="metas-photo-preview-wrap" class="hidden relative rounded-xl overflow-hidden border border-sky-200">
+            <img id="metas-photo-preview" src="" class="w-full h-32 object-cover">
+            <button type="button" onclick="clearMetaPhoto()" class="absolute top-1.5 right-1.5 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Quitar ×</button>
           </div>
           <button onclick="handleAddMetaFromTab()" class="w-full py-2 bg-sky-600 hover:bg-sky-700 active:scale-98 text-white font-bold text-xs rounded-xl shadow-xs transition-all">
-            + Lanzar meta a la nube ☁️
+            + Lanzar meta a la nube 👩‍🚀
           </button>
         </div>
       `;
       container.appendChild(formCard);
 
       const list = getCloudTasks();
+      const photoMetas = list.filter(t => !!t.image_url);
+      const textMetas = list.filter(t => !t.image_url);
+
+      // Galería visual de metas con foto
+      if (photoMetas.length > 0) {
+        const galleryCard = document.createElement('div');
+        galleryCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
+        let gHtml = `<h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Galería de Visión (${photoMetas.length})</h4><div class="grid grid-cols-2 gap-2.5">`;
+        photoMetas.forEach(item => {
+          const area = appState.areas.find(a => a.id === item.area_id) || { emoji: '📌', name: 'General' };
+          gHtml += `
+            <div class="rounded-2xl border border-stone-200 overflow-hidden bg-stone-50 flex flex-col justify-between shadow-2xs">
+              <div class="relative cursor-pointer" onclick="openEditTaskModal('${item.id}')">
+                <img src="${item.image_url}" class="w-full h-28 object-cover">
+                <span class="absolute top-1.5 left-1.5 text-[10px] bg-white/90 px-1.5 py-0.5 rounded-full font-bold shadow-xs">${escapeHtml(area.emoji)}</span>
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTaskDone('${item.id}')" onclick="event.stopPropagation()" class="mobile-checkbox absolute top-1.5 right-1.5 shadow-xs">
+              </div>
+              <div class="p-2 space-y-1.5">
+                <p class="font-extrabold text-xs leading-tight ${item.done ? 'line-through text-stone-400' : 'text-stone-800'}">${escapeHtml(item.title)}</p>
+                ${item.note ? `<p class="text-[10px] text-stone-500 leading-tight">${escapeHtml(item.note)}</p>` : ''}
+                <div class="flex items-center justify-between pt-1">
+                  <button onclick="openEditTaskModal('${item.id}', true)" class="text-[9px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">Poner fecha 📅</button>
+                  <button onclick="deleteTaskById('${item.id}', false)" class="text-stone-400 hover:text-red-500 font-bold text-xs px-1">×</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        gHtml += `</div>`;
+        galleryCard.innerHTML = gHtml;
+        container.appendChild(galleryCard);
+      }
+
+      // Lista de metas de texto
       const listCard = document.createElement('div');
       listCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2';
 
       if (list.length === 0) {
         listCard.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-4">Aún no tienes metas grandes en órbita. ¡Añade la primera arriba!</p>`;
+      } else if (textMetas.length === 0) {
+        listCard.innerHTML = `<p class="text-[11px] text-stone-400 italic text-center py-1">Todas tus metas están en la galería superior.</p>`;
       } else {
-        let itemsHtml = `<div class="flex items-center justify-between mb-1"><h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">En órbita (${list.length})</h4></div><div class="space-y-2">`;
-        list.forEach(item => {
+        let itemsHtml = `<h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-1">Ideas y Proyectos (${textMetas.length})</h4><div class="space-y-2">`;
+        textMetas.forEach(item => {
           const area = appState.areas.find(a => a.id === item.area_id) || { emoji: '📌', name: 'General', bg_color: '#F5F5F4', border_color: '#E7E5E4' };
           itemsHtml += `
             <div class="p-2.5 rounded-2xl border flex items-start justify-between gap-2" style="background-color: ${area.bg_color || '#FAF7F2'}; border-color: ${area.border_color || '#EBE4DA'};">
@@ -1969,12 +2139,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button onclick="openEditTaskModal('${item.id}', true)" class="text-[10px] bg-white border border-stone-200 text-amber-800 font-bold px-2 py-1 rounded-lg hover:bg-amber-50 active:scale-95 transition-all shadow-2xs" title="Bajar a una fecha concreta">
+                <button onclick="openEditTaskModal('${item.id}', true)" class="text-[10px] bg-white border border-stone-200 text-amber-800 font-bold px-2 py-1 rounded-lg hover:bg-amber-50 active:scale-95 transition-all shadow-2xs">
                   Poner fecha 📅
                 </button>
-                <button onclick="deleteTaskById('${item.id}', false)" class="text-stone-400 hover:text-red-500 font-bold p-1 text-sm" title="Eliminar">
-                  ×
-                </button>
+                <button onclick="deleteTaskById('${item.id}', false)" class="text-stone-400 hover:text-red-500 font-bold p-1 text-sm">×</button>
               </div>
             </div>
           `;
@@ -2005,6 +2173,7 @@
         area_id: areaId,
         title,
         note,
+        image_url: pendingMetaPhotoDataUrl || null,
         scheduled_date: null,
         is_cloud: true,
         done: false,
@@ -2015,8 +2184,378 @@
       appState.tasks.push(newTask);
       textInput.value = '';
       noteInput.value = '';
+      clearMetaPhoto();
       await syncOpNow({ table: 'tasks', action: 'upsert', key: newTask.id, payload: newTask });
       showToast('Meta lanzada a la nube 👩‍🚀', '✨');
+    }
+
+    // ==========================================
+    // 12C. RENDER: LISTA DE LA COMPRA 🛒
+    // ==========================================
+    function renderCompraView() {
+      const container = document.getElementById('compra-container');
+      container.innerHTML = '';
+
+      const pendingItems = appState.shoppingItems.filter(i => !i.checked);
+      const boughtItems = appState.shoppingItems.filter(i => !!i.checked);
+
+      const addCard = document.createElement('div');
+      addCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2.5';
+      addCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🛒</span>
+            <h3 class="text-sm font-extrabold text-stone-900">Lista de la Compra</h3>
+          </div>
+          <span class="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">${pendingItems.length} por comprar</span>
+        </div>
+        <form onsubmit="handleAddShoppingItem(event)" class="flex gap-1.5">
+          <input type="text" id="compra-input-name" placeholder="Añadir producto (ej: Leche, Aguacates...)" class="flex-1 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:outline-none focus:border-amber-500">
+          <button type="submit" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs rounded-xl shadow-xs shrink-0">+ Añadir</button>
+        </form>
+      `;
+      container.appendChild(addCard);
+
+      const listCard = document.createElement('div');
+      listCard.className = 'bg-white rounded-2xl p-4 card-border space-y-2';
+      if (pendingItems.length === 0) {
+        listCard.innerHTML = `<p class="text-xs text-stone-400 italic text-center py-4">No tienes productos pendientes. ¡Todo comprado!</p>`;
+      } else {
+        let pHtml = `<div class="space-y-1.5">`;
+        pendingItems.forEach(item => {
+          pHtml += `
+            <div onclick="toggleShoppingItem('${item.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200/80 cursor-pointer hover:bg-amber-50/40 active:scale-99 transition-all">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" class="mobile-checkbox pointer-events-none">
+                <span class="text-xs font-bold text-stone-800">${escapeHtml(item.name)}</span>
+              </div>
+              <button onclick="event.stopPropagation(); deleteShoppingItem('${item.id}')" class="text-stone-300 hover:text-red-500 font-bold px-1.5 text-sm">×</button>
+            </div>
+          `;
+        });
+        pHtml += `</div>`;
+        listCard.innerHTML = pHtml;
+      }
+      container.appendChild(listCard);
+
+      // Sección Comprado (para recuperar si se marcó por error o limpiar)
+      if (boughtItems.length > 0) {
+        const boughtCard = document.createElement('div');
+        boughtCard.className = 'bg-stone-100/80 rounded-2xl p-3.5 border border-stone-200 space-y-2';
+        let bHtml = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500">Comprado (${boughtItems.length})</span>
+            <button onclick="clearBoughtItems()" class="text-[11px] font-bold text-red-600 hover:underline">Limpiar comprados</button>
+          </div>
+          <div class="space-y-1">
+        `;
+        boughtItems.forEach(item => {
+          bHtml += `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-white/80 border border-stone-200/70 text-xs">
+              <div class="flex items-center gap-2 opacity-60">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span class="line-through text-stone-600 font-medium">${escapeHtml(item.name)}</span>
+              </div>
+              <button onclick="toggleShoppingItem('${item.id}')" class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                ↩️ Recuperar
+              </button>
+            </div>
+          `;
+        });
+        bHtml += `</div>`;
+        boughtCard.innerHTML = bHtml;
+        container.appendChild(boughtCard);
+      }
+    }
+
+    async function handleAddShoppingItem(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const inp = document.getElementById('compra-input-name');
+      const name = inp.value.trim();
+      if (!name) return;
+
+      const item = {
+        id: generateUUID(),
+        user_id: currentUser.id,
+        name,
+        checked: false,
+        checked_at: null,
+        created_at: new Date().toISOString()
+      };
+      appState.shoppingItems.push(item);
+      inp.value = '';
+      await syncOpNow({ table: 'shopping_items', action: 'upsert', key: item.id, payload: item });
+    }
+
+    async function toggleShoppingItem(id) {
+      const item = appState.shoppingItems.find(i => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      item.checked_at = item.checked ? new Date().toISOString() : null;
+      await syncOpNow({ table: 'shopping_items', action: 'upsert', key: item.id, payload: item });
+    }
+
+    async function deleteShoppingItem(id) {
+      appState.shoppingItems = appState.shoppingItems.filter(i => i.id !== id);
+      await syncOpNow({ table: 'shopping_items', action: 'delete', key: id });
+    }
+
+    async function clearBoughtItems() {
+      const bought = appState.shoppingItems.filter(i => !!i.checked);
+      if (bought.length === 0) return;
+      appState.shoppingItems = appState.shoppingItems.filter(i => !i.checked);
+      saveLocalCache();
+      renderAll();
+      for (const b of bought) {
+        enqueueOp({ table: 'shopping_items', action: 'delete', key: b.id });
+      }
+      await retryPendingSync(false);
+      showToast('Lista de comprados limpia', '🧹');
+    }
+
+    // ==========================================
+    // 12D. RENDER: DEPORTE & GIMNASIO 🏋️‍♀️
+    // ==========================================
+    function renderDeporteView() {
+      const container = document.getElementById('deporte-container');
+      container.innerHTML = '';
+      const todayISO = formatISODate(new Date());
+
+      // Cabecera rápida con botón de copiar rutina de la semana anterior
+      const topBar = document.createElement('div');
+      topBar.className = 'flex items-center justify-between px-1';
+      topBar.innerHTML = `
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">🏋️‍♀️</span>
+          <span class="text-xs font-extrabold text-stone-700 uppercase tracking-wider">Plan de Entreno</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyPreviousWeekWorkouts()" class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg hover:bg-amber-100">
+            ↻ Copiar semana ant.
+          </button>
+          <button onclick="toggleWeekendWorkouts()" class="text-[11px] font-bold text-stone-600 bg-white border border-stone-200 px-2 py-1 rounded-lg">
+            ${showWeekendWorkouts ? 'L–V' : '+ Sáb/Dom'}
+          </button>
+        </div>
+      `;
+      container.appendChild(topBar);
+
+      const daysCount = showWeekendWorkouts ? 7 : 5;
+      for (let i = 0; i < daysCount; i++) {
+        const dayDate = addDays(currentMonday, i);
+        const dateIso = formatISODate(dayDate);
+        const dayWorkouts = appState.workouts.filter(w => w.workout_date === dateIso);
+        const isToday = (dateIso === todayISO);
+
+        const dayCard = document.createElement('div');
+        dayCard.className = `p-3.5 rounded-2xl border transition-all ${
+          isToday ? 'bg-emerald-50/40 border-emerald-300' : 'bg-white border-stone-200'
+        }`;
+
+        let wHtml = '';
+        if (dayWorkouts.length === 0) {
+          wHtml = `<p class="text-[11px] text-stone-400 italic pt-1">Descanso / Sin entreno anotado.</p>`;
+        } else {
+          wHtml = `<div class="space-y-2 mt-2">`;
+          dayWorkouts.forEach(w => {
+            const exercises = Array.isArray(w.exercises) ? w.exercises : [];
+            let exHtml = '';
+            if (exercises.length > 0) {
+              exHtml = `<div class="mt-1.5 space-y-1 border-t border-stone-200/70 pt-1.5">`;
+              exercises.forEach(ex => {
+                const detail = [
+                  ex.sets ? `${ex.sets} ser.` : '',
+                  ex.reps ? `${ex.reps} rep.` : '',
+                  ex.weight ? `${ex.weight} kg` : ''
+                ].filter(Boolean).join(' · ');
+                exHtml += `
+                  <div class="flex items-center justify-between text-[11px] bg-white/80 px-2 py-1 rounded-lg border border-stone-200/60">
+                    <span class="font-bold text-stone-700">${escapeHtml(ex.name)}</span>
+                    <span class="font-mono text-[10px] font-bold text-emerald-800">${escapeHtml(detail)}</span>
+                  </div>
+                `;
+              });
+              exHtml += `</div>`;
+            }
+
+            wHtml += `
+              <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/80">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2 flex-1 cursor-pointer" onclick="openEditWorkoutModal('${w.id}')">
+                    <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleWorkoutDone('${w.id}')" onclick="event.stopPropagation()" class="mobile-checkbox mt-0.5">
+                    <div class="flex-1">
+                      <p class="text-xs font-extrabold ${w.done ? 'line-through text-stone-400' : 'text-stone-900'}">${escapeHtml(w.title)}</p>
+                      ${w.notes ? `<p class="text-[10px] text-stone-500 font-medium">${escapeHtml(w.notes)}</p>` : ''}
+                    </div>
+                  </div>
+                  <button onclick="openEditWorkoutModal('${w.id}')" class="text-[10px] font-bold text-stone-500 hover:text-stone-800 px-1.5 py-0.5 bg-white rounded border border-stone-200">✎</button>
+                </div>
+                ${exHtml}
+              </div>
+            `;
+          });
+          wHtml += `</div>`;
+        }
+
+        dayCard.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-stone-800 uppercase tracking-wider">${DAY_NAMES[i]}</span>
+              <span class="text-xs font-bold text-emerald-700">${dayDate.getDate()} ${MONTH_NAMES[dayDate.getMonth()].slice(0,3)}</span>
+              ${isToday ? '<span class="text-[9px] font-black uppercase bg-emerald-600 text-white px-1.5 py-0.2 rounded">Hoy</span>' : ''}
+            </div>
+            <button onclick="openAddWorkoutModal('${dateIso}')" class="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200">
+              + Entreno
+            </button>
+          </div>
+          ${wHtml}
+        `;
+        container.appendChild(dayCard);
+      }
+    }
+
+    function toggleWeekendWorkouts() {
+      showWeekendWorkouts = !showWeekendWorkouts;
+      renderDeporteView();
+    }
+
+    async function copyPreviousWeekWorkouts() {
+      if (!currentUser) return;
+      const prevStart = formatISODate(addDays(currentMonday, -7));
+      const prevEnd = formatISODate(addDays(currentMonday, -1));
+      const prevWorkouts = appState.workouts.filter(w => w.workout_date >= prevStart && w.workout_date <= prevEnd);
+
+      if (prevWorkouts.length === 0) {
+        showToast('No hay entrenos en la semana anterior', 'ℹ️');
+        return;
+      }
+
+      for (const pw of prevWorkouts) {
+        const d = new Date(pw.workout_date + 'T00:00:00');
+        const nextDate = formatISODate(addDays(d, 7));
+        const clone = {
+          id: generateUUID(),
+          user_id: currentUser.id,
+          workout_date: nextDate,
+          title: pw.title,
+          notes: pw.notes,
+          exercises: JSON.parse(JSON.stringify(pw.exercises || [])),
+          done: false,
+          created_at: new Date().toISOString()
+        };
+        appState.workouts.push(clone);
+        enqueueOp({ table: 'workouts', action: 'upsert', key: clone.id, payload: clone });
+      }
+      saveLocalCache();
+      renderAll();
+      await retryPendingSync(false);
+      showToast(`${prevWorkouts.length} entrenos copiados`, '🏋️‍♀️');
+    }
+
+    function addExerciseRowToModal(ex = { name: '', sets: '', reps: '', weight: '' }) {
+      const container = document.getElementById('workout-exercises-list');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-1 items-center bg-stone-50 p-1.5 rounded-xl border border-stone-200';
+      row.innerHTML = `
+        <input type="text" placeholder="Ejercicio" value="${escapeHtml(ex.name || '')}" class="ex-name col-span-5 p-1.5 rounded-lg bg-white border border-stone-200 text-[11px] font-bold">
+        <input type="text" placeholder="Ser." value="${escapeHtml(ex.sets || '')}" class="ex-sets col-span-2 p-1.5 rounded-lg bg-white border border-stone-200 text-[11px] text-center">
+        <input type="text" placeholder="Rep." value="${escapeHtml(ex.reps || '')}" class="ex-reps col-span-2 p-1.5 rounded-lg bg-white border border-stone-200 text-[11px] text-center">
+        <input type="text" placeholder="Kg" value="${escapeHtml(ex.weight || '')}" class="ex-weight col-span-2 p-1.5 rounded-lg bg-white border border-stone-200 text-[11px] text-center">
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-stone-400 hover:text-red-500 font-bold text-sm text-center">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function openAddWorkoutModal(dateIso) {
+      document.getElementById('workout-modal-title').innerText = 'Nuevo Entreno';
+      document.getElementById('workout-edit-id').value = '';
+      document.getElementById('workout-edit-date').value = dateIso;
+      document.getElementById('workout-input-title').value = '';
+      document.getElementById('workout-input-notes').value = '';
+      document.getElementById('workout-exercises-list').innerHTML = '';
+      document.getElementById('btn-delete-workout').classList.add('hidden');
+      openModal('workout-modal');
+    }
+
+    function openEditWorkoutModal(id) {
+      const w = appState.workouts.find(item => item.id === id);
+      if (!w) return;
+      document.getElementById('workout-modal-title').innerText = 'Editar Entreno';
+      document.getElementById('workout-edit-id').value = w.id;
+      document.getElementById('workout-edit-date').value = w.workout_date;
+      document.getElementById('workout-input-title').value = w.title;
+      document.getElementById('workout-input-notes').value = w.notes || '';
+      const exList = document.getElementById('workout-exercises-list');
+      exList.innerHTML = '';
+      (w.exercises || []).forEach(ex => addExerciseRowToModal(ex));
+      document.getElementById('btn-delete-workout').classList.remove('hidden');
+      openModal('workout-modal');
+    }
+
+    async function handleWorkoutSubmit(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const id = document.getElementById('workout-edit-id').value;
+      const workoutDate = document.getElementById('workout-edit-date').value;
+      const title = document.getElementById('workout-input-title').value.trim();
+      const notes = document.getElementById('workout-input-notes').value.trim();
+      if (!title) return;
+
+      const exercises = [];
+      document.querySelectorAll('#workout-exercises-list > div').forEach(row => {
+        const name = row.querySelector('.ex-name').value.trim();
+        const sets = row.querySelector('.ex-sets').value.trim();
+        const reps = row.querySelector('.ex-reps').value.trim();
+        const weight = row.querySelector('.ex-weight').value.trim();
+        if (name) exercises.push({ name, sets, reps, weight });
+      });
+
+      let wObj;
+      if (id) {
+        wObj = appState.workouts.find(w => w.id === id);
+        if (wObj) {
+          wObj.title = title;
+          wObj.notes = notes;
+          wObj.exercises = exercises;
+        }
+      } else {
+        wObj = {
+          id: generateUUID(),
+          user_id: currentUser.id,
+          workout_date: workoutDate,
+          title,
+          notes,
+          exercises,
+          done: false,
+          created_at: new Date().toISOString()
+        };
+        appState.workouts.push(wObj);
+      }
+
+      closeModal('workout-modal');
+      if (wObj) {
+        await syncOpNow({ table: 'workouts', action: 'upsert', key: wObj.id, payload: wObj });
+        showToast('Entreno guardado', '🏋️‍♀️');
+      }
+    }
+
+    async function toggleWorkoutDone(id) {
+      const w = appState.workouts.find(item => item.id === id);
+      if (!w) return;
+      w.done = !w.done;
+      await syncOpNow({ table: 'workouts', action: 'upsert', key: w.id, payload: w });
+    }
+
+    async function handleDeleteWorkout() {
+      const id = document.getElementById('workout-edit-id').value;
+      if (!id) return;
+      if (confirm('¿Eliminar este entreno?')) {
+        appState.workouts = appState.workouts.filter(w => w.id !== id);
+        closeModal('workout-modal');
+        await syncOpNow({ table: 'workouts', action: 'delete', key: id });
+        showToast('Entreno eliminado', '🗑️');
+      }
     }
 
     function navigateRecapMonth(delta) {
@@ -2746,6 +3285,10 @@
         renderRecapView();
       } else if (activeView === 'metas') {
         renderMetasView();
+      } else if (activeView === 'compra') {
+        renderCompraView();
+      } else if (activeView === 'deporte') {
+        renderDeporteView();
       }
       updateMetrics();
     }
